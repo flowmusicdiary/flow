@@ -1,4 +1,5 @@
 // Estética de tinta electrónica cálida: papel crema, tinta marrón oscura, un solo acento.
+// Tipografía de palo seco (Bricolage Grotesque, la misma familia que usa la web de Zen Browser).
 export const colors = {
   paper: '#EFE9DC',
   paperDeep: '#E6DFCF',
@@ -11,9 +12,9 @@ export const colors = {
 };
 
 export const fonts = {
-  regular: 'Literata_400Regular',
-  medium: 'Literata_500Medium',
-  semibold: 'Literata_600SemiBold',
+  regular: 'BricolageGrotesque_400Regular',
+  medium: 'BricolageGrotesque_500Medium',
+  semibold: 'BricolageGrotesque_600SemiBold',
 };
 
 export const space = (n: number) => n * 4;

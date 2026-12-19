@@ -1,12 +1,13 @@
 import {
-  Literata_400Regular, Literata_500Medium, Literata_600SemiBold, useFonts,
-} from '@expo-google-fonts/literata';
+  BricolageGrotesque_400Regular, BricolageGrotesque_500Medium, BricolageGrotesque_600SemiBold, useFonts,
+} from '@expo-google-fonts/bricolage-grotesque';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AgendaIcon, BarsIcon, StopwatchIcon } from './src/components/Icons';
 import { Splash } from './src/components/Splash';
+import { TabTransition } from './src/components/TabTransition';
 import { NavProvider, Tab, useNav } from './src/nav';
 import { About } from './src/screens/About';
 import { ActiveSession } from './src/screens/ActiveSession';
@@ -20,7 +21,7 @@ import { StoreProvider, useStore } from './src/store';
 import { colors } from './src/theme';
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({ Literata_400Regular, Literata_500Medium, Literata_600SemiBold });
+  const [fontsLoaded, fontError] = useFonts({ BricolageGrotesque_400Regular, BricolageGrotesque_500Medium, BricolageGrotesque_600SemiBold });
   return (
     <SafeAreaProvider>
       <StoreProvider>
@@ -52,21 +53,24 @@ function Main() {
 
   // Las pantallas apiladas (detalle, ajustes…) ocupan toda la pantalla y se cierran con «Atrás».
   if (top) {
-    switch (top.name) {
-      case 'settings': return <Settings />;
-      case 'about': return <About />;
-      case 'session': return <SessionDetail id={top.id} />;
-      case 'manual': return <ManualEntry key={top.editId ?? 'new'} editId={top.editId} />;
-    }
+    const screen = (() => {
+      switch (top.name) {
+        case 'settings': return <Settings />;
+        case 'about': return <About />;
+        case 'session': return <SessionDetail id={top.id} />;
+        case 'manual': return <ManualEntry key={top.editId ?? 'new'} editId={top.editId} />;
+      }
+    })();
+    return <TabTransition key={`${stack.length}-${top.name}`}>{screen}</TabTransition>;
   }
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1 }}>
+      <TabTransition key={tab}>
         {tab === 'practice' && <Practice />}
         {tab === 'history' && <History />}
         {tab === 'progress' && <Progress />}
-      </View>
+      </TabTransition>
       <TabBar />
     </View>
   );

@@ -46,7 +46,7 @@ Versión web de prueba: `npx expo start --web`, o `npx expo export --platform we
 App.tsx               navegación principal (3 pestañas + pantallas apiladas)
 src/store.tsx         datos guardados en el dispositivo (AsyncStorage)
 src/i18n.ts           textos en español e inglés
-src/theme.ts          colores y tipografía (Literata)
+src/theme.ts          colores y tipografía (Bricolage Grotesque)
 src/screens/          pantallas
 src/components/       piezas reutilizables
 ```
@@ -95,7 +95,7 @@ Web test version: `npx expo start --web`, or `npx expo export --platform web` to
 App.tsx               main navigation (3 tabs + stacked screens)
 src/store.tsx         data stored on the device (AsyncStorage)
 src/i18n.ts           Spanish and English texts
-src/theme.ts          colours and typography (Literata)
+src/theme.ts          colours and typography (Bricolage Grotesque)
 src/screens/          screens
 src/components/       reusable pieces
 ```
