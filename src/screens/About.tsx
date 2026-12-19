@@ -7,7 +7,7 @@ import { useNav } from '../nav';
 import { useStore } from '../store';
 import { space } from '../theme';
 
-export const REPO_URL = 'https://github.com/';
+export const REPO_URL = 'https://github.com/flowmusicdiary/flow';
 
 export function About() {
   const { t } = useStore();

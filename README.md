@@ -23,7 +23,7 @@ Próximamente: modo Automático (micrófono y MIDI), metrónomo y afinador dentr
 1. Instala **Expo Go** desde Play Store o App Store.
 2. En un ordenador con [Node.js](https://nodejs.org) instalado:
    ```bash
-   git clone <url-de-este-repositorio>
+   git clone https://github.com/flowmusicdiary/flow
    cd flow
    npm install
    npx expo start
