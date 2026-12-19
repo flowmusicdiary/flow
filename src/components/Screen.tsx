@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
+import { GearIcon } from './Icons';
 import { Txt } from './ui';
 
 /** Contenedor común: cabecera opcional con «Atrás», contenido desplazable y ancho máximo para web. */
@@ -48,8 +49,8 @@ export function SettingsLink() {
   const { push } = useNav();
   const { t } = useStore();
   return (
-    <Pressable onPress={() => push({ name: 'settings' })} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.settings.title}>
-      <Txt v="muted" style={{ textDecorationLine: 'underline' }}>{t.settings.title}</Txt>
+    <Pressable onPress={() => push({ name: 'settings' })} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.settings.title} style={{ padding: 6 }}>
+      <GearIcon size={26} color={colors.muted} />
     </Pressable>
   );
 }

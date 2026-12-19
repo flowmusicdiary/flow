@@ -3,8 +3,9 @@ import {
 } from '@expo-google-fonts/literata';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { AgendaIcon, BarsIcon, StopwatchIcon } from './src/components/Icons';
 import { Splash } from './src/components/Splash';
 import { NavProvider, Tab, useNav } from './src/nav';
 import { About } from './src/screens/About';
@@ -16,7 +17,7 @@ import { Progress } from './src/screens/Progress';
 import { ManualEntry, SessionDetail } from './src/screens/SessionScreens';
 import { Settings } from './src/screens/Settings';
 import { StoreProvider, useStore } from './src/store';
-import { colors, fonts } from './src/theme';
+import { colors } from './src/theme';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({ Literata_400Regular, Literata_500Medium, Literata_600SemiBold });
@@ -71,6 +72,8 @@ function Main() {
   );
 }
 
+const TAB_ICONS = { practice: StopwatchIcon, history: AgendaIcon, progress: BarsIcon };
+
 function TabBar() {
   const { tab, setTab } = useNav();
   const { t } = useStore();
@@ -80,10 +83,11 @@ function TabBar() {
       <View style={s.inner}>
         {tabs.map((k) => {
           const on = tab === k;
+          const Icon = TAB_ICONS[k];
           return (
-            <Pressable key={k} onPress={() => setTab(k)} style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+            <Pressable key={k} onPress={() => setTab(k)} style={s.tab} accessibilityRole="tab" accessibilityLabel={t.tabs[k]} accessibilityState={{ selected: on }}>
               <View style={[s.mark, on && { backgroundColor: colors.ink }]} />
-              <Text style={[s.label, on && s.labelOn]}>{t.tabs[k]}</Text>
+              <Icon size={28} color={on ? colors.ink : colors.muted} strong={on} />
             </Pressable>
           );
         })}
@@ -97,6 +101,4 @@ const s = StyleSheet.create({
   inner: { flexDirection: 'row', width: '100%', maxWidth: 640, alignSelf: 'center' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 60, paddingBottom: 4 },
   mark: { width: 28, height: 3, borderRadius: 2, marginBottom: 8, backgroundColor: 'transparent' },
-  label: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
-  labelOn: { fontFamily: fonts.semibold, color: colors.ink },
 });
