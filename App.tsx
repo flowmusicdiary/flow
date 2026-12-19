@@ -14,6 +14,7 @@ import { ActiveSession } from './src/screens/ActiveSession';
 import { History } from './src/screens/History';
 import { Onboarding } from './src/screens/Onboarding';
 import { Practice } from './src/screens/Practice';
+import { Privacy } from './src/screens/Privacy';
 import { Progress } from './src/screens/Progress';
 import { ManualEntry, SessionDetail } from './src/screens/SessionScreens';
 import { Settings } from './src/screens/Settings';
@@ -77,6 +78,7 @@ function Main() {
       switch (top.name) {
         case 'settings': return <Settings />;
         case 'about': return <About />;
+        case 'privacy': return <Privacy />;
         case 'session': return <SessionDetail id={top.id} />;
         case 'manual': return <ManualEntry key={top.editId ?? 'new'} editId={top.editId} />;
       }

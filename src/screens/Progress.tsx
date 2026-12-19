@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
-import { Card, Section, Txt } from '../components/ui';
+import { Card, ProgressBar, Section, Txt } from '../components/ui';
+import { goalHits, goalProgress } from '../goals';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
 import { addDays, dayKey, formatDuration, startOfDay, startOfWeek } from '../time';
@@ -56,6 +57,19 @@ export function Progress() {
 
   return (
     <Screen title={t.tabs.progress} right={<SettingsLink />}>
+      {settings.goal && (() => {
+        const g = goalProgress(sessions, settings.goal);
+        return (
+          <Card style={{ marginTop: space(3) }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(2) }}>
+              <Txt v="small">{settings.goal.period === 'day' ? t.practice.goalToday : t.practice.goalWeek}</Txt>
+              <Txt v="small">{g.reached ? t.practice.goalDone : `${formatDuration(g.done)} / ${formatDuration(g.target)}`}</Txt>
+            </View>
+            <ProgressBar ratio={g.ratio} />
+            <Txt v="small" style={{ marginTop: space(2) }}>{t.progress.goalHits(goalHits(sessions, settings.goal), settings.goal.period)}</Txt>
+          </Card>
+        );
+      })()}
       <View style={{ flexDirection: 'row', gap: space(3), marginTop: space(3) }}>
         <Stat label={t.progress.streak} value={t.progress.days(stats.streak)} />
         <Stat label={t.progress.bestStreak} value={t.progress.days(stats.best)} />

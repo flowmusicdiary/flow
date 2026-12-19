@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Linking, Platform, Pressable, Share, Switch, View } from 'react-native';
+import { Linking, Pressable, Switch, View } from 'react-native';
+import { exportBackup, pickBackup } from '../backup';
+import { cancelReminders, remindersSupported, scheduleDailyReminder } from '../reminders';
+import { formatDuration, pad } from '../time';
 import { Screen } from '../components/Screen';
-import { Button, Chip, Field, Section, Txt } from '../components/ui';
+import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
 import { INSTRUMENT_KEYS } from '../i18n';
 import { useNav } from '../nav';
 import { useStore } from '../store';
@@ -13,11 +16,12 @@ export const CONTACT_EMAIL = '';
 export const DONATE_URL = '';
 
 export function Settings() {
-  const { t, settings, sessions, updateSettings, instr } = useStore();
+  const { t, settings, sessions, updateSettings, importSessions, instr } = useStore();
   const { back, push } = useNav();
   const [adding, setAdding] = useState(false);
   const [custom, setCustom] = useState('');
-  const [exported, setExported] = useState(false);
+  const [dataMsg, setDataMsg] = useState('');
+  const [reminderMsg, setReminderMsg] = useState('');
 
   const addInstrument = (k: string) => {
     const v = k.trim();
@@ -33,17 +37,42 @@ export function Settings() {
   };
 
   const exportData = async () => {
-    const json = JSON.stringify({ app: 'Flow', exportedAt: new Date().toISOString(), settings, sessions }, null, 2);
-    if (Platform.OS === 'web') {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-      a.download = `flow-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    } else {
-      await Share.share({ message: json, title: 'Flow' });
+    try {
+      await exportBackup(settings, sessions);
+      setDataMsg(t.settings.exported);
+    } catch (e) {
+      console.warn('Flow: export failed', e);
     }
-    setExported(true);
   };
+
+  const importData = async () => {
+    try {
+      const res = await pickBackup();
+      if (!res) return;
+      const added = importSessions(res.sessions);
+      const newInstr = res.instruments.filter((i) => !settings.instruments.includes(i));
+      if (newInstr.length) updateSettings({ instruments: [...settings.instruments, ...newInstr] });
+      setDataMsg(t.settings.imported(added));
+    } catch {
+      setDataMsg(t.settings.importError);
+    }
+  };
+
+  const setReminder = async (enabled: boolean, hour = settings.reminder.hour, minute = settings.reminder.minute) => {
+    setReminderMsg('');
+    if (!enabled) {
+      updateSettings({ reminder: { enabled: false, hour, minute } });
+      await cancelReminders().catch(() => {});
+      return;
+    }
+    const ok = await scheduleDailyReminder(hour, minute, t.settings.reminderTitle, t.settings.reminderBody).catch(() => false);
+    updateSettings({ reminder: { enabled: ok, hour, minute } });
+    if (!ok) setReminderMsg(t.settings.reminderDenied);
+  };
+
+  const goal = settings.goal;
+  const setGoalPeriod = (period: 'day' | 'week' | null) =>
+    updateSettings({ goal: period ? { period, minutes: goal?.period === period ? goal.minutes : period === 'day' ? 30 : 180 } : null });
 
   const available = INSTRUMENT_KEYS.filter((k) => !settings.instruments.includes(k));
 
@@ -99,6 +128,26 @@ export function Settings() {
         )}
       </Section>
 
+      <Section title={t.settings.goal}>
+        <View style={{ flexDirection: 'row', gap: space(2), flexWrap: 'wrap' }}>
+          <Chip label={t.settings.goalNone} selected={!goal} onPress={() => setGoalPeriod(null)} />
+          <Chip label={t.settings.goalDay} selected={goal?.period === 'day'} onPress={() => setGoalPeriod('day')} />
+          <Chip label={t.settings.goalWeek} selected={goal?.period === 'week'} onPress={() => setGoalPeriod('week')} />
+        </View>
+        {goal && (
+          <View style={{ marginTop: space(3) }}>
+            <Stepper
+              value={goal.minutes}
+              min={goal.period === 'day' ? 5 : 15}
+              max={goal.period === 'day' ? 600 : 3000}
+              step={goal.period === 'day' ? 5 : 15}
+              onChange={(minutes) => updateSettings({ goal: { ...goal, minutes } })}
+              format={(m) => formatDuration(m * 60)}
+            />
+          </View>
+        )}
+      </Section>
+
       <Section title={t.settings.focus}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) }}>
           <Txt style={{ flex: 1 }}>{t.settings.dndReminder}</Txt>
@@ -111,14 +160,39 @@ export function Settings() {
             {...({ activeThumbColor: colors.paper } as object)}
           />
         </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(4) }}>
+          <Txt style={{ flex: 1 }}>{t.settings.reminderLabel}</Txt>
+          <Switch
+            value={settings.reminder.enabled}
+            disabled={!remindersSupported}
+            onValueChange={(v) => setReminder(v)}
+            trackColor={{ true: colors.accent, false: colors.line }}
+            thumbColor={colors.paper}
+            {...({ activeThumbColor: colors.paper } as object)}
+          />
+        </View>
+        {!remindersSupported && <Txt v="small">{t.settings.reminderWeb}</Txt>}
+        {settings.reminder.enabled && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: space(3) }}>
+            <Stepper value={settings.reminder.hour} min={0} max={23} format={pad} onChange={(h) => setReminder(true, h, settings.reminder.minute)} />
+            <Txt v="h2">:</Txt>
+            <Stepper value={settings.reminder.minute} min={0} max={55} step={5} format={pad} onChange={(m) => setReminder(true, settings.reminder.hour, m)} />
+          </View>
+        )}
+        {!!reminderMsg && <Txt v="small" style={{ marginTop: space(2), color: colors.danger }}>{reminderMsg}</Txt>}
       </Section>
 
       <Section title={t.settings.data}>
         <Txt v="muted">{t.settings.privacy}</Txt>
         <Button kind="secondary" label={t.settings.export} onPress={exportData} style={{ marginTop: space(3) }} />
-        {exported && <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.exported}</Txt>}
+        <Button kind="secondary" label={t.settings.import} onPress={importData} style={{ marginTop: space(3) }} />
+        <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.importHint}</Txt>
+        {!!dataMsg && <Txt style={{ marginTop: space(2), color: colors.accent }}>{dataMsg}</Txt>}
         <Txt style={{ marginTop: space(4) }}>{t.settings.backup}</Txt>
         <Txt v="small">{t.settings.backupSoon}</Txt>
+        <Pressable onPress={() => push({ name: 'privacy' })} hitSlop={8} accessibilityRole="button" style={{ marginTop: space(4), minHeight: 44, justifyContent: 'center' }}>
+          <Txt style={{ textDecorationLine: 'underline' }}>{t.settings.privacyPolicy}</Txt>
+        </Pressable>
       </Section>
 
       <Section title={t.settings.help}>

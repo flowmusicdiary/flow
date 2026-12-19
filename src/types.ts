@@ -24,6 +24,15 @@ export interface Settings {
   defaultInstrument: string;
   dndReminder: boolean;
   theme: ThemePref;
+  /** Objetivo de tiempo opcional, por día o por semana. */
+  goal: Goal | null;
+  /** Recordatorio diario para practicar. */
+  reminder: { enabled: boolean; hour: number; minute: number };
+}
+
+export interface Goal {
+  period: 'day' | 'week';
+  minutes: number;
 }
 
 /** Sesión en curso (modo Contador). Se guarda para no perderla si se cierra la app. */

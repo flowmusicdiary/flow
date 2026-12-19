@@ -21,8 +21,12 @@ Flow es una app gratuita, sin ánimo de lucro y de código abierto para registra
 - **Progreso**: rachas, totales, media de puntuación y tiempo por instrumento.
 - Primer arranque con idioma (español / inglés) e instrumento; el último usado queda como predeterminado.
 - Recordatorio de No molestar con opción «No volver a mostrar».
-- Exportación de datos en JSON y sección «Sobre Flow».
-- Estética de tinta electrónica cálida y animación de entrada.
+- Objetivos diarios o semanales de tiempo, con su barra de progreso.
+- Recordatorio diario para practicar (notificación local).
+- Exportar e importar tus datos en JSON, sin cuenta.
+- Modo claro, oscuro o del sistema.
+- Sección «Sobre Flow» y [política de privacidad](PRIVACY.md).
+- Estética de tinta electrónica cálida, tipografía de palo seco y animaciones suaves.
 
 Próximamente: modo Automático (micrófono y MIDI), metrónomo y afinador dentro de la sesión, copia de seguridad en la nube con inicio de sesión opcional.
 
@@ -70,8 +74,12 @@ Flow is a free, non-profit, open-source app for logging your music practice on A
 - **Progress**: streaks, totals, average score and time per instrument.
 - First launch asks for language (Spanish / English) and instrument; the last one used becomes the default.
 - Do Not Disturb reminder with a "Don't show again" option.
-- JSON data export and an "About Flow" section.
-- Warm e-ink look and an intro animation.
+- Daily or weekly time goals with a progress bar.
+- Daily practice reminder (local notification).
+- Export and import your data as JSON, no account needed.
+- Light, dark or system appearance.
+- "About Flow" section and [privacy policy](PRIVACY.md).
+- Warm e-ink look, sans-serif type and subtle animations.
 
 Coming soon: Automatic mode (microphone and MIDI), metronome and tuner inside a session, cloud backup with optional sign-in.
 

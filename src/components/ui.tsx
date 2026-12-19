@@ -184,3 +184,12 @@ const stp = themed(() => StyleSheet.create({
   btn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   val: { minWidth: 48, textAlign: 'center' },
 }));
+
+/** Barra de progreso fina, como un subrayado de tinta. */
+export function ProgressBar({ ratio }: { ratio: number }) {
+  return (
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden', marginTop: space(2) }}>
+      <View style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 4 }} />
+    </View>
+  );
+}

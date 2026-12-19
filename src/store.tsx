@@ -21,6 +21,8 @@ const defaultSettings = (): Settings => ({
   defaultInstrument: '',
   dndReminder: true,
   theme: 'system',
+  goal: null,
+  reminder: { enabled: false, hour: 19, minute: 0 },
 });
 
 interface Store {
@@ -34,6 +36,8 @@ interface Store {
   addSession: (s: Session) => void;
   updateSession: (s: Session) => void;
   deleteSession: (id: string) => void;
+  /** Añade las sesiones que aún no existen (por id). Devuelve cuántas se añadieron. */
+  importSessions: (incoming: Session[]) => number;
   setActive: (a: ActiveSession | null) => void;
 }
 
@@ -86,6 +90,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addSession = useCallback((s: Session) => writeSessions((p) => [...p, s]), []);
   const updateSession = useCallback((s: Session) => writeSessions((p) => p.map((x) => (x.id === s.id ? s : x))), []);
   const deleteSession = useCallback((id: string) => writeSessions((p) => p.filter((x) => x.id !== id)), []);
+  const importSessions = useCallback((incoming: Session[]) => {
+    const known = new Set(sessions.map((s) => s.id));
+    const fresh = incoming.filter((s) => !known.has(s.id));
+    if (fresh.length) writeSessions((p) => [...p, ...fresh.filter((s) => !p.some((x) => x.id === s.id))]);
+    return fresh.length;
+  }, [sessions]);
 
   const setActive = useCallback((a: ActiveSession | null) => {
     setActiveState(a);
@@ -98,9 +108,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ready, settings, sessions, active,
       t: dictionaries[lang],
       instr: (k: string) => instrumentLabel(k, lang),
-      updateSettings, addSession, updateSession, deleteSession, setActive,
+      updateSettings, addSession, updateSession, deleteSession, importSessions, setActive,
     };
-  }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, setActive]);
+  }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

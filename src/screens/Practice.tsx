@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
-import { Button, Card, Chip, Section, Txt } from '../components/ui';
+import { Button, Card, Chip, ProgressBar, Section, Txt } from '../components/ui';
+import { goalProgress } from '../goals';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { space } from '../theme';
@@ -42,6 +43,8 @@ export function Practice() {
         {todaySec > 0 ? `${t.practice.today}: ${formatDuration(todaySec)}` : t.practice.todayNone}
       </Txt>
 
+      {settings.goal && <GoalLine />}
+
       {showDnd && (
         <Card style={{ marginTop: space(5) }}>
           <Txt v="label">{t.practice.dndTitle}</Txt>
@@ -71,5 +74,20 @@ export function Practice() {
       <Button big label={t.practice.start} onPress={start} style={{ marginTop: space(10) }} />
       <Button kind="ghost" label={t.practice.addManual} onPress={() => push({ name: 'manual' })} style={{ marginTop: space(3) }} />
     </Screen>
+  );
+}
+
+function GoalLine() {
+  const { t, settings, sessions } = useStore();
+  const goal = settings.goal!;
+  const g = goalProgress(sessions, goal);
+  return (
+    <View style={{ marginTop: space(4) }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(2) }}>
+        <Txt v="small">{goal.period === 'day' ? t.practice.goalToday : t.practice.goalWeek}</Txt>
+        <Txt v="small">{g.reached ? t.practice.goalDone : `${formatDuration(g.done)} / ${formatDuration(g.target)}`}</Txt>
+      </View>
+      <ProgressBar ratio={g.ratio} />
+    </View>
   );
 }

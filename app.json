@@ -25,7 +25,8 @@
     },
     "plugins": [
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      "expo-sharing"
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",

@@ -5,6 +5,7 @@ export type Tab = 'practice' | 'history' | 'progress';
 export type Route =
   | { name: 'settings' }
   | { name: 'about' }
+  | { name: 'privacy' }
   | { name: 'session'; id: string }
   | { name: 'manual'; editId?: string };
 
