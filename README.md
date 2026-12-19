@@ -2,9 +2,17 @@
 
 > Just you and your instrument. Register your flow.
 
+**[English](#english)** · **[Español](#español)**
+
+Diseñada por / Designed by **Héctor de Miguel**.
+
+---
+
+## Español
+
 Flow es una app gratuita, sin ánimo de lucro y de código abierto para registrar tu práctica musical en Android, iOS y web. Sin anuncios y sin cuenta obligatoria: tus datos se quedan en tu móvil.
 
-## Qué hace (versión 1.0)
+### Qué hace (versión 1.0)
 
 - **Modo Contador**: cronómetro con pausa; la sesión se guarda con la fecha y hora del teléfono.
 - **Modo Manual**: añade una práctica que olvidaste registrar, eligiendo fecha, hora y duración. Lleva la etiqueta «Manual».
@@ -18,7 +26,7 @@ Flow es una app gratuita, sin ánimo de lucro y de código abierto para registra
 
 Próximamente: modo Automático (micrófono y MIDI), metrónomo y afinador dentro de la sesión, copia de seguridad en la nube con inicio de sesión opcional.
 
-## Probarla en tu móvil
+### Probarla en tu móvil
 
 1. Instala **Expo Go** desde Play Store o App Store.
 2. En un ordenador con [Node.js](https://nodejs.org) instalado:
@@ -32,7 +40,7 @@ Próximamente: modo Automático (micrófono y MIDI), metrónomo y afinador dentr
 
 Versión web de prueba: `npx expo start --web`, o `npx expo export --platform web` para generar los archivos `.html`.
 
-## Estructura
+### Estructura
 
 ```
 App.tsx               navegación principal (3 pestañas + pantallas apiladas)
@@ -43,6 +51,55 @@ src/screens/          pantallas
 src/components/       piezas reutilizables
 ```
 
-## Licencia
+### Licencia
+
+[MIT](LICENSE)
+
+---
+
+## English
+
+Flow is a free, non-profit, open-source app for logging your music practice on Android, iOS and the web. No ads and no mandatory account: your data stays on your phone.
+
+### What it does (version 1.0)
+
+- **Timer mode**: a stopwatch with pause; the session is saved with the phone's date and time.
+- **Manual mode**: add a practice you forgot to log, choosing date, time and duration. It is tagged "Manual".
+- Optional title, notes and a score out of 20. Without a title it shows "Practice · date".
+- **History** with weekly and monthly views (up to 2099), plus session details, editing and deleting.
+- **Progress**: streaks, totals, average score and time per instrument.
+- First launch asks for language (Spanish / English) and instrument; the last one used becomes the default.
+- Do Not Disturb reminder with a "Don't show again" option.
+- JSON data export and an "About Flow" section.
+- Warm e-ink look and an intro animation.
+
+Coming soon: Automatic mode (microphone and MIDI), metronome and tuner inside a session, cloud backup with optional sign-in.
+
+### Try it on your phone
+
+1. Install **Expo Go** from the Play Store or App Store.
+2. On a computer with [Node.js](https://nodejs.org) installed:
+   ```bash
+   git clone https://github.com/flowmusicdiary/flow
+   cd flow
+   npm install
+   npx expo start
+   ```
+3. Scan the QR code with the camera (iPhone) or with Expo Go (Android). Phone and computer must be on the same Wi-Fi.
+
+Web test version: `npx expo start --web`, or `npx expo export --platform web` to build the `.html` files.
+
+### Structure
+
+```
+App.tsx               main navigation (3 tabs + stacked screens)
+src/store.tsx         data stored on the device (AsyncStorage)
+src/i18n.ts           Spanish and English texts
+src/theme.ts          colours and typography (Literata)
+src/screens/          screens
+src/components/       reusable pieces
+```
+
+### License
 
 [MIT](LICENSE)
