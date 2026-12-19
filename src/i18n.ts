@@ -121,6 +121,7 @@ const es = {
       'Registra cada sesión con un cronómetro, añade a mano las que olvidaste y revisa tu constancia en un calendario. ' +
       'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo.',
     openSource: 'Código abierto · Licencia MIT',
+    designedBy: 'Diseñada por Héctor de Miguel',
     noSpam: 'No te enviaremos nada salvo actualizaciones o información relevante.',
     version: 'Versión',
   },
@@ -244,6 +245,7 @@ const en: Dict = {
       'Log each session with a timer, add the ones you forgot by hand and review your consistency on a calendar. ' +
       'Your data stays on your device. The code is public so anyone can check it and improve it.',
     openSource: 'Open source · MIT License',
+    designedBy: 'Designed by Héctor de Miguel',
     noSpam: "We won't send you anything except updates or relevant information.",
     version: 'Version',
   },
