@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, Share, Switch, View } from 'react-native';
+import { Linking, Platform, Pressable, Share, Switch, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Button, Chip, Field, Section, Txt } from '../components/ui';
 import { INSTRUMENT_KEYS } from '../i18n';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
+
+/** Correo de contacto para errores y sugerencias. Mientras esté vacío, se muestra «próximamente». */
+export const CONTACT_EMAIL = '';
+/** Enlace de donaciones (p. ej. Buy Me a Coffee). Mientras esté vacío, se muestra «próximamente». */
+export const DONATE_URL = '';
 
 export function Settings() {
   const { t, settings, sessions, updateSettings, instr } = useStore();
@@ -104,6 +109,31 @@ export function Settings() {
         {exported && <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.exported}</Txt>}
         <Txt style={{ marginTop: space(4) }}>{t.settings.backup}</Txt>
         <Txt v="small">{t.settings.backupSoon}</Txt>
+      </Section>
+
+      <Section title={t.settings.help}>
+        <Txt v="muted">{t.settings.helpBody}</Txt>
+        {CONTACT_EMAIL ? (
+          <Pressable
+            onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=Flow`).catch(() => {})}
+            hitSlop={8}
+            accessibilityRole="link"
+            style={{ marginTop: space(1), minHeight: 44, justifyContent: 'center' }}
+          >
+            <Txt style={{ textDecorationLine: 'underline', color: colors.accent }} selectable>{CONTACT_EMAIL}</Txt>
+          </Pressable>
+        ) : (
+          <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.contactSoon}</Txt>
+        )}
+      </Section>
+
+      <Section title={t.settings.donate}>
+        <Txt v="muted">{t.settings.donateBody}</Txt>
+        {DONATE_URL ? (
+          <Button kind="secondary" label={t.settings.donateButton} onPress={() => Linking.openURL(DONATE_URL).catch(() => {})} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
+        ) : (
+          <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.donateSoon}</Txt>
+        )}
       </Section>
 
       <View style={{ marginTop: space(12), borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space(4) }}>
