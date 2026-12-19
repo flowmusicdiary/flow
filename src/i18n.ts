@@ -119,9 +119,9 @@ const es = {
       'Flow es una aplicación gratuita, sin ánimo de lucro y de código abierto para registrar la práctica musical. ' +
       'Nace de una necesidad sencilla: saber cuánto y cómo practicas sin distracciones, cuentas obligatorias ni publicidad. ' +
       'Registra cada sesión con un cronómetro, añade a mano las que olvidaste y revisa tu constancia en un calendario. ' +
-      'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo.',
+      'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo. ' +
+      'Flow está diseñada por Héctor de Miguel.',
     openSource: 'Código abierto · Licencia MIT',
-    designedBy: 'Diseñada por Héctor de Miguel',
     noSpam: 'No te enviaremos nada salvo actualizaciones o información relevante.',
     version: 'Versión',
   },
@@ -243,9 +243,9 @@ const en: Dict = {
       'Flow is a free, non-profit, open-source app for logging music practice. ' +
       'It comes from a simple need: knowing how much and how you practise, without distractions, mandatory accounts or ads. ' +
       'Log each session with a timer, add the ones you forgot by hand and review your consistency on a calendar. ' +
-      'Your data stays on your device. The code is public so anyone can check it and improve it.',
+      'Your data stays on your device. The code is public so anyone can check it and improve it. ' +
+      'Flow is designed by Héctor de Miguel.',
     openSource: 'Open source · MIT License',
-    designedBy: 'Designed by Héctor de Miguel',
     noSpam: "We won't send you anything except updates or relevant information.",
     version: 'Version',
   },

@@ -18,7 +18,6 @@ export function About() {
       <Section title="Abstract">
         <Txt>{t.about.abstract}</Txt>
       </Section>
-      <Txt style={{ marginTop: space(4) }}>{t.about.designedBy}</Txt>
       <Section title={t.about.openSource}>
         <Pressable onPress={() => Linking.openURL(REPO_URL)} hitSlop={8}>
           <Txt style={{ textDecorationLine: 'underline' }}>{REPO_URL}</Txt>
