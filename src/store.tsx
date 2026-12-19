@@ -20,6 +20,7 @@ const defaultSettings = (): Settings => ({
   instruments: [],
   defaultInstrument: '',
   dndReminder: true,
+  theme: 'system',
 });
 
 interface Store {

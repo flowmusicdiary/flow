@@ -1,9 +1,9 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNav } from '../nav';
 import { useStore } from '../store';
-import { colors, space } from '../theme';
+import { colors, space, themed } from '../theme';
 import { GearIcon } from './Icons';
 import { Txt } from './ui';
 
@@ -55,10 +55,10 @@ export function SettingsLink() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   inner: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(5), paddingTop: space(3), paddingBottom: space(1), minHeight: 56 },
   back: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   content: { paddingHorizontal: space(5), paddingBottom: space(12) },
-});
+}));

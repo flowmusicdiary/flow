@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
 import { SessionRow } from '../components/SessionRow';
 import { Chip, Txt } from '../components/ui';
 import { useStore } from '../store';
-import { colors, MAX_YEAR, MIN_YEAR, space } from '../theme';
+import { colors, MAX_YEAR, MIN_YEAR, space, themed } from '../theme';
 import { addDays, dayKey, formatDate, formatDuration, formatMonth, formatWeekday, sameDay, startOfDay, startOfWeek } from '../time';
 
 type View_ = 'week' | 'month';
@@ -104,9 +104,9 @@ function Arrow({ label, onPress, disabled }: { label: string; onPress: () => voi
 /** Intensidad del día: más tiempo, tinta más oscura. */
 function shade(sec: number) {
   if (sec <= 0) return 'transparent';
-  if (sec < 20 * 60) return '#E3D3BE';
-  if (sec < 45 * 60) return '#C9A77F';
-  if (sec < 90 * 60) return '#A77945';
+  if (sec < 20 * 60) return colors.heat1;
+  if (sec < 45 * 60) return colors.heat2;
+  if (sec < 90 * 60) return colors.heat3;
   return colors.accent;
 }
 
@@ -163,7 +163,7 @@ function WeekBars({ from, perDay, selected, onPick, weekdays }: {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   navRow: { flexDirection: 'row', alignItems: 'center', marginVertical: space(4), gap: space(2) },
   arrow: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
@@ -175,4 +175,4 @@ const st = StyleSheet.create({
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   bar: { width: '55%', borderRadius: 3 },
   summary: { marginTop: space(6), paddingBottom: space(2), borderBottomWidth: 1, borderBottomColor: colors.line },
-});
+}));

@@ -56,6 +56,14 @@ export function Settings() {
         </View>
       </Section>
 
+      <Section title={t.settings.appearance}>
+        <View style={{ flexDirection: 'row', gap: space(2), flexWrap: 'wrap' }}>
+          <Chip label={t.settings.themeSystem} selected={settings.theme === 'system'} onPress={() => updateSettings({ theme: 'system' })} />
+          <Chip label={t.settings.themeLight} selected={settings.theme === 'light'} onPress={() => updateSettings({ theme: 'light' })} />
+          <Chip label={t.settings.themeDark} selected={settings.theme === 'dark'} onPress={() => updateSettings({ theme: 'dark' })} />
+        </View>
+      </Section>
+
       <Section title={t.settings.instruments}>
         {settings.instruments.map((k) => {
           const isDefault = settings.defaultInstrument === k;
@@ -99,6 +107,8 @@ export function Settings() {
             onValueChange={(v) => updateSettings({ dndReminder: v })}
             trackColor={{ true: colors.accent, false: colors.line }}
             thumbColor={colors.paper}
+            // En la versión web el color del interruptor activo va en esta propiedad.
+            {...({ activeThumbColor: colors.paper } as object)}
           />
         </View>
       </Section>

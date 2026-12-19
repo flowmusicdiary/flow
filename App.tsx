@@ -3,7 +3,7 @@ import {
 } from '@expo-google-fonts/bricolage-grotesque';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AgendaIcon, BarsIcon, StopwatchIcon } from './src/components/Icons';
 import { Splash } from './src/components/Splash';
@@ -18,7 +18,7 @@ import { Progress } from './src/screens/Progress';
 import { ManualEntry, SessionDetail } from './src/screens/SessionScreens';
 import { Settings } from './src/screens/Settings';
 import { StoreProvider, useStore } from './src/store';
-import { colors } from './src/theme';
+import { applyScheme, colors, Scheme, themed } from './src/theme';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({ BricolageGrotesque_400Regular, BricolageGrotesque_500Medium, BricolageGrotesque_600SemiBold });
@@ -26,23 +26,43 @@ export default function App() {
     <SafeAreaProvider>
       <StoreProvider>
         <NavProvider>
-          <StatusBar style="dark" />
-          <Root fontsReady={fontsLoaded || !!fontError} />
+          <Themed fontsReady={fontsLoaded || !!fontError} />
         </NavProvider>
       </StoreProvider>
     </SafeAreaProvider>
   );
 }
 
+/** Aplica el modo claro/oscuro (o el del sistema) y vuelve a pintar la app cuando cambia. */
+function Themed({ fontsReady }: { fontsReady: boolean }) {
+  const { settings } = useStore();
+  const system = useColorScheme();
+  const scheme: Scheme = settings.theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : settings.theme;
+  const [applied, setApplied] = useState<Scheme | null>(null);
+  if (applied !== scheme) {
+    applyScheme(scheme);
+    setApplied(scheme);
+  }
+  return (
+    <React.Fragment key={scheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Root fontsReady={fontsReady} />
+    </React.Fragment>
+  );
+}
+
+let splashDone = false;
+
 function Root({ fontsReady }: { fontsReady: boolean }) {
   const { ready, settings, active } = useStore();
-  const [splash, setSplash] = useState(true);
+  // La animación de entrada solo se ve al abrir la app, no al cambiar de modo claro/oscuro.
+  const [splash, setSplash] = useState(!splashDone);
   const loaded = ready && fontsReady;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       {loaded && (!settings.onboarded ? <Onboarding /> : active ? <ActiveSession /> : <Main />)}
-      {splash && <Splash ready={loaded} onDone={() => setSplash(false)} />}
+      {splash && <Splash ready={loaded} onDone={() => { splashDone = true; setSplash(false); }} />}
     </View>
   );
 }
@@ -100,9 +120,9 @@ function TabBar() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   bar: { borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.paperDeep },
   inner: { flexDirection: 'row', width: '100%', maxWidth: 640, alignSelf: 'center' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 60, paddingBottom: 4 },
   mark: { width: 28, height: 3, borderRadius: 2, marginBottom: 8, backgroundColor: 'transparent' },
-});
+}));

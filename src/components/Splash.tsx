@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 
 const W = 180;
 const H = 44;
@@ -80,8 +80,8 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   root: { backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.semibold, fontSize: 64, color: colors.ink, fontWeight: '600' },
   sub: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted, marginTop: 10, fontStyle: 'italic' },
-});
+}));

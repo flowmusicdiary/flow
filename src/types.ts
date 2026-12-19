@@ -1,5 +1,6 @@
 export type Mode = 'counter' | 'manual' | 'auto';
 export type Lang = 'es' | 'en';
+export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Session {
   id: string;
@@ -22,6 +23,7 @@ export interface Settings {
   instruments: string[];
   defaultInstrument: string;
   dndReminder: boolean;
+  theme: ThemePref;
 }
 
 /** Sesión en curso (modo Contador). Se guarda para no perderla si se cierra la app. */

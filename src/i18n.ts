@@ -97,6 +97,10 @@ const es = {
   settings: {
     title: 'Ajustes',
     language: 'Idioma',
+    appearance: 'Apariencia',
+    themeSystem: 'Sistema',
+    themeLight: 'Claro',
+    themeDark: 'Oscuro',
     instruments: 'Instrumentos',
     default: 'predeterminado',
     makeDefault: 'Usar por defecto',
@@ -228,6 +232,10 @@ const en: Dict = {
   settings: {
     title: 'Settings',
     language: 'Language',
+    appearance: 'Appearance',
+    themeSystem: 'System',
+    themeLight: 'Light',
+    themeDark: 'Dark',
     instruments: 'Instruments',
     default: 'default',
     makeDefault: 'Make default',

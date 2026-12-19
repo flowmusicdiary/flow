@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, TextProps, TextInputProps, View, ViewStyle } from 'react-native';
-import { colors, fonts, radius, space } from '../theme';
+import { Pressable, Text, TextInput, TextProps, TextInputProps, View, ViewStyle, StyleSheet } from 'react-native';
+import { colors, fonts, radius, space, themed } from '../theme';
 import { Mode } from '../types';
 import { useStore } from '../store';
 
@@ -138,7 +138,7 @@ export function Confirm({ text, onYes, onNo, yes, no }: { text: string; onYes: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: { fontFamily: fonts.regular, color: colors.ink, fontSize: 16, lineHeight: 24 },
   body: {},
   title: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 46 },
@@ -147,9 +147,9 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
   muted: { color: colors.muted },
   small: { fontSize: 13, lineHeight: 18, color: colors.muted },
-});
+}));
 
-const btn = StyleSheet.create({
+const btn = themed(() => StyleSheet.create({
   base: { minHeight: 48, paddingHorizontal: space(5), borderRadius: radius, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   big: { minHeight: 64 },
   primary: { backgroundColor: colors.ink, borderColor: colors.ink },
@@ -158,29 +158,29 @@ const btn = StyleSheet.create({
   danger: { backgroundColor: 'transparent', borderColor: colors.danger },
   text: { fontFamily: fonts.medium, fontSize: 16 },
   bigText: { fontSize: 20 },
-});
+}));
 
-const chip = StyleSheet.create({
+const chip = themed(() => StyleSheet.create({
   base: { minHeight: 40, paddingHorizontal: space(4), borderRadius: 20, borderWidth: 1, borderColor: colors.line, justifyContent: 'center' },
   on: { backgroundColor: colors.ink, borderColor: colors.ink },
   text: { fontSize: 15 },
-});
+}));
 
-const tag = StyleSheet.create({
+const tag = themed(() => StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.accent, borderRadius: 4, paddingHorizontal: 6, alignSelf: 'flex-start' },
   text: { fontSize: 11, lineHeight: 18, color: colors.accent, fontFamily: fonts.medium },
-});
+}));
 
-const card = StyleSheet.create({
+const card = themed(() => StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius, padding: space(4), backgroundColor: colors.paper },
-});
+}));
 
-const field = StyleSheet.create({
+const field = themed(() => StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.line, borderRadius: radius, paddingHorizontal: space(3), paddingVertical: space(3), minHeight: 48, backgroundColor: colors.paperDeep },
-});
+}));
 
-const stp = StyleSheet.create({
+const stp = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   btn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   val: { minWidth: 48, textAlign: 'center' },
-});
+}));
