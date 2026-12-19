@@ -1,20 +1,102 @@
+import {
+  Literata_400Regular, Literata_500Medium, Literata_600SemiBold, useFonts,
+} from '@expo-google-fonts/literata';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Splash } from './src/components/Splash';
+import { NavProvider, Tab, useNav } from './src/nav';
+import { About } from './src/screens/About';
+import { ActiveSession } from './src/screens/ActiveSession';
+import { History } from './src/screens/History';
+import { Onboarding } from './src/screens/Onboarding';
+import { Practice } from './src/screens/Practice';
+import { Progress } from './src/screens/Progress';
+import { ManualEntry, SessionDetail } from './src/screens/SessionScreens';
+import { Settings } from './src/screens/Settings';
+import { StoreProvider, useStore } from './src/store';
+import { colors, fonts } from './src/theme';
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({ Literata_400Regular, Literata_500Medium, Literata_600SemiBold });
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+    <SafeAreaProvider>
+      <StoreProvider>
+        <NavProvider>
+          <StatusBar style="dark" />
+          <Root fontsReady={fontsLoaded || !!fontError} />
+        </NavProvider>
+      </StoreProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function Root({ fontsReady }: { fontsReady: boolean }) {
+  const { ready, settings, active } = useStore();
+  const [splash, setSplash] = useState(true);
+  const loaded = ready && fontsReady;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      {loaded && (!settings.onboarded ? <Onboarding /> : active ? <ActiveSession /> : <Main />)}
+      {splash && <Splash ready={loaded} onDone={() => setSplash(false)} />}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+function Main() {
+  const { tab, stack } = useNav();
+  const top = stack[stack.length - 1];
+
+  // Las pantallas apiladas (detalle, ajustes…) ocupan toda la pantalla y se cierran con «Atrás».
+  if (top) {
+    switch (top.name) {
+      case 'settings': return <Settings />;
+      case 'about': return <About />;
+      case 'session': return <SessionDetail id={top.id} />;
+      case 'manual': return <ManualEntry key={top.editId ?? 'new'} editId={top.editId} />;
+    }
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
+        {tab === 'practice' && <Practice />}
+        {tab === 'history' && <History />}
+        {tab === 'progress' && <Progress />}
+      </View>
+      <TabBar />
+    </View>
+  );
+}
+
+function TabBar() {
+  const { tab, setTab } = useNav();
+  const { t } = useStore();
+  const tabs: Tab[] = ['practice', 'history', 'progress'];
+  return (
+    <SafeAreaView edges={['bottom']} style={s.bar}>
+      <View style={s.inner}>
+        {tabs.map((k) => {
+          const on = tab === k;
+          return (
+            <Pressable key={k} onPress={() => setTab(k)} style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+              <View style={[s.mark, on && { backgroundColor: colors.ink }]} />
+              <Text style={[s.label, on && s.labelOn]}>{t.tabs[k]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  bar: { borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.paperDeep },
+  inner: { flexDirection: 'row', width: '100%', maxWidth: 640, alignSelf: 'center' },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 60, paddingBottom: 4 },
+  mark: { width: 28, height: 3, borderRadius: 2, marginBottom: 8, backgroundColor: 'transparent' },
+  label: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
+  labelOn: { fontFamily: fonts.semibold, color: colors.ink },
 });

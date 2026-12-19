@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "flow",
+    "name": "Flow",
     "slug": "flow",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#EFE9DC",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +19,21 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Flow",
+      "backgroundColor": "#EFE9DC"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-localization"
+    ],
+    "scheme": "flow",
+    "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",
+    "backgroundColor": "#EFE9DC",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#EFE9DC"
     }
   }
 }

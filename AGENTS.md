@@ -25,9 +25,8 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Flow uses a small hand-written navigator (`src/nav.tsx`), not Expo Router: three fixed tabs (Practice, History, Progress) plus a stack of full-screen pages closed with "Back" (and Android's back button). Keep navigation this simple; tools such as metronome/tuner live inside an active session, and About lives at the bottom of Settings.
+- All user-facing text goes through `src/i18n.ts` (Spanish and English).
 
 ## Building with EAS
 
