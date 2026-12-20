@@ -1,6 +1,6 @@
 # Flow · Privacy policy / Política de privacidad
 
-Última actualización / Last updated: 2026-12-19
+Última actualización / Last updated: 2026-12-20
 
 ## Español
 
@@ -20,9 +20,9 @@ Cuando exportas tus datos, Flow crea un archivo y tú decides dónde guardarlo o
 
 El recordatorio diario es una notificación local programada en tu propio móvil. No pasa por ningún servidor.
 
-### Micrófono (próximamente)
+### Micrófono y MIDI
 
-El futuro modo Automático usará el micrófono solo para detectar si estás tocando. El audio se analizará en el dispositivo y nunca se grabará ni se enviará.
+El modo Automático usa el micrófono solo mientras hay una sesión automática en marcha (o mientras pruebas el micrófono en Ajustes), para medir el volumen y saber si estás tocando. Cada fragmento de sonido se mide en el dispositivo al momento y se descarta: no se graba, no se guarda en ningún archivo y nunca se envía. Si conectas un piano digital por MIDI, Flow solo detecta que hay notas, no cuáles.
 
 ### Copia en la nube (próximamente)
 
@@ -56,9 +56,9 @@ When you export your data, Flow creates a file and you decide where to save it o
 
 The daily reminder is a local notification scheduled on your own phone. It does not go through any server.
 
-### Microphone (coming soon)
+### Microphone and MIDI
 
-The future Automatic mode will use the microphone only to detect whether you are playing. Audio will be analysed on the device and never recorded or sent.
+Automatic mode uses the microphone only while an automatic session is running (or while you test the microphone in Settings), to measure the volume and tell whether you are playing. Each piece of sound is measured on the device in real time and thrown away: it is not recorded, not saved to any file and never sent. If you connect a digital piano via MIDI, Flow only detects that notes are being played, not which ones.
 
 ### Cloud backup (coming soon)
 

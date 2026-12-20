@@ -1,7 +1,7 @@
 import { Lang } from './types';
 
 /** Texto de la política de privacidad. Mantener igual que PRIVACY.md. */
-export const PRIVACY_UPDATED = '2026-12-19';
+export const PRIVACY_UPDATED = '2026-12-20';
 
 export const privacyText: Record<Lang, { title: string; body: { h: string; p: string }[] }> = {
   es: {
@@ -11,7 +11,7 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
       { h: 'Qué se guarda', p: 'Tus sesiones (fecha, duración, instrumento, modo y, si los añades, título, notas y puntuación) y tus ajustes. Todo se guarda solo en tu dispositivo.' },
       { h: 'Exportar e importar', p: 'Cuando exportas tus datos, Flow crea un archivo y tú decides dónde guardarlo o a quién enviarlo. Al importar, Flow solo lee el archivo que eliges.' },
       { h: 'Notificaciones', p: 'El recordatorio diario es una notificación local programada en tu propio móvil. No pasa por ningún servidor.' },
-      { h: 'Micrófono (próximamente)', p: 'El futuro modo Automático usará el micrófono solo para detectar si estás tocando. El audio se analizará en el dispositivo y nunca se grabará ni se enviará.' },
+      { h: 'Micrófono y MIDI', p: 'El modo Automático usa el micrófono solo mientras hay una sesión automática en marcha (o mientras pruebas el micrófono en Ajustes), para medir el volumen y saber si estás tocando. Cada fragmento de sonido se mide en el dispositivo al momento y se descarta: no se graba, no se guarda en ningún archivo y nunca se envía. Si conectas un piano digital por MIDI, Flow solo detecta que hay notas, no cuáles.' },
       { h: 'Copia en la nube (próximamente)', p: 'Si en el futuro se añade una copia de seguridad con inicio de sesión, será opcional y esta política se actualizará antes explicando qué se guarda y dónde.' },
       { h: 'Código abierto', p: 'El código de Flow es público, así que cualquiera puede comprobar que lo que dice esta política es cierto.' },
       { h: 'Contacto', p: 'Para cualquier duda sobre privacidad, abre una incidencia en el repositorio de Flow en GitHub.' },
@@ -24,7 +24,7 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
       { h: 'What is stored', p: 'Your sessions (date, duration, instrument, mode and, if you add them, title, notes and score) and your settings. Everything is stored only on your device.' },
       { h: 'Export and import', p: 'When you export your data, Flow creates a file and you decide where to save it or who to send it to. When importing, Flow only reads the file you choose.' },
       { h: 'Notifications', p: 'The daily reminder is a local notification scheduled on your own phone. It does not go through any server.' },
-      { h: 'Microphone (coming soon)', p: 'The future Automatic mode will use the microphone only to detect whether you are playing. Audio will be analysed on the device and never recorded or sent.' },
+      { h: 'Microphone and MIDI', p: 'Automatic mode uses the microphone only while an automatic session is running (or while you test the microphone in Settings), to measure the volume and tell whether you are playing. Each piece of sound is measured on the device in real time and thrown away: it is not recorded, not saved to any file and never sent. If you connect a digital piano via MIDI, Flow only detects that notes are being played, not which ones.' },
       { h: 'Cloud backup (coming soon)', p: 'If a backup with sign-in is added in the future, it will be optional and this policy will be updated beforehand to explain what is stored and where.' },
       { h: 'Open source', p: "Flow's code is public, so anyone can check that what this policy says is true." },
       { h: 'Contact', p: "For any privacy question, open an issue in Flow's GitHub repository." },

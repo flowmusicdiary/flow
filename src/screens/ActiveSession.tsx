@@ -1,80 +1,170 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Button, Confirm, Txt } from '../components/ui';
+import { thresholdFromSensitivity } from '../detection/levels';
+import { useDetector } from '../detection/useDetector';
 import { elapsedMs, useStore } from '../store';
 import { colors, fonts, space } from '../theme';
 import { formatClock, newId } from '../time';
+import { ActiveSession as Active, LiveMode } from '../types';
 import { SessionForm } from './SessionForm';
 
 /**
- * Sesión en modo Contador. Ocupa toda la pantalla (sin pestañas) para no tocar nada por accidente.
- * El tiempo se calcula a partir de marcas de hora, así que sigue contando aunque la pantalla se apague.
+ * Sesión en curso, en modo Contador o Automático. Ocupa toda la pantalla (sin pestañas)
+ * para no tocar nada por accidente. Para cambiar de modo hay que pausar primero.
  */
 export function ActiveSession() {
   useKeepAwake();
-  const { t, active, setActive, addSession, instr } = useStore();
+  const { t, settings, active, setActive, addSession, instr } = useStore();
   const [now, setNow] = useState(Date.now());
   const [stage, setStage] = useState<'run' | 'save' | 'discard'>('run');
-  const [frozenSec, setFrozenSec] = useState(0);
+  const [frozen, setFrozen] = useState({ sec: 0, mode: 'counter' as LiveMode });
+  const ref = useRef(active);
+  ref.current = active;
+  const lastSaved = useRef(0);
+  const graceMs = settings.detection.graceSec * 1000;
+
+  // Automático: cada vez que el detector te oye tocar, abre un tramo o lo alarga.
+  const onSound = useCallback((at: number, since: number) => {
+    const a = ref.current;
+    if (!a || a.mode !== 'auto' || a.paused) return;
+    if (!a.runningSince) {
+      lastSaved.current = at;
+      // El tramo empieza en el primer sonido detectado, no cuando el detector se convence.
+      setActive({ ...a, runningSince: since, lastSoundAt: at });
+      return;
+    }
+    const save = at - lastSaved.current > 5000;
+    if (save) lastSaved.current = at;
+    setActive({ ...a, lastSoundAt: at }, save);
+  }, [setActive]);
+
+  const listening = !!active && active.mode === 'auto' && !active.paused && stage === 'run';
+  const det = useDetector({
+    active: listening,
+    thresholdDb: thresholdFromSensitivity(settings.detection.sensitivity),
+    midi: settings.detection.midi,
+    onSound,
+  });
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      // Si hay silencio más tiempo que el margen, el tramo se cierra en el último sonido.
+      const a = ref.current;
+      if (a && a.mode === 'auto' && !a.paused && a.runningSince && a.lastSoundAt && n - a.lastSoundAt > graceMs) {
+        const seg = a.lastSoundAt - a.runningSince;
+        setActive({ ...a, accumulatedMs: a.accumulatedMs + seg, autoMs: a.autoMs + seg, runningSince: null, lastSoundAt: null });
+      }
+    }, 250);
     return () => clearInterval(id);
-  }, []);
+  }, [graceMs, setActive]);
 
   if (!active) return null;
-  const running = active.runningSince !== null;
   const sec = Math.floor(elapsedMs(active, now) / 1000);
+  const isAuto = active.mode === 'auto';
+  const counting = !active.paused && (!isAuto || !!active.runningSince);
 
-  const pause = () => setActive({ ...active, accumulatedMs: elapsedMs(active), runningSince: null });
-  const resume = () => setActive({ ...active, runningSince: Date.now() });
+  const paused = (a: Active): Active => {
+    const total = elapsedMs(a);
+    const seg = total - a.accumulatedMs;
+    return { ...a, paused: true, accumulatedMs: total, autoMs: a.autoMs + (a.mode === 'auto' ? seg : 0), runningSince: null, lastSoundAt: null };
+  };
+  const pause = () => setActive(paused(active));
+  const resume = (mode: LiveMode) =>
+    setActive({ ...paused(active), mode, paused: false, runningSince: mode === 'counter' ? Date.now() : null });
   const finish = () => {
-    const paused = { ...active, accumulatedMs: elapsedMs(active), runningSince: null };
-    setActive(paused);
-    setFrozenSec(Math.max(1, Math.round(paused.accumulatedMs / 1000)));
+    const p = paused(active);
+    setActive(p);
+    // La etiqueta de la sesión es la del modo con el que se registró la mayor parte del tiempo.
+    setFrozen({ sec: Math.max(1, Math.round(p.accumulatedMs / 1000)), mode: p.autoMs * 2 > p.accumulatedMs ? 'auto' : 'counter' });
     setStage('save');
   };
 
   if (stage === 'save') {
     return (
       <SessionForm
-        mode="counter"
+        mode={frozen.mode}
         heading={t.session.saveTitle}
-        initial={{ startedAt: active.startedAt, durationSec: frozenSec, instrument: active.instrument }}
+        initial={{ startedAt: active.startedAt, durationSec: frozen.sec, instrument: active.instrument }}
         onCancel={() => setStage('run')}
         onSave={(d) => {
-          addSession({ ...d, id: newId(), mode: 'counter', createdAt: new Date().toISOString() });
+          addSession({ ...d, id: newId(), mode: frozen.mode, createdAt: new Date().toISOString() });
           setActive(null);
         }}
       />
     );
   }
 
+  const status = active.paused ? t.session.paused
+    : !isAuto ? t.session.running
+    : det.hearing ? t.session.playing
+    : active.runningSince ? t.session.silence
+    : t.session.listening;
+  const other: LiveMode = isAuto ? 'counter' : 'auto';
+  const micProblem = isAuto && !active.paused && det.micError;
+
   return (
     <Screen scroll={false} edges={['top', 'bottom']}>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Txt v="label">{running ? t.session.running : t.session.paused} · {instr(active.instrument)}</Txt>
+        <Txt v="label">{t.modes[active.mode]} · {instr(active.instrument)}</Txt>
+        <Txt v="h2" style={{ marginTop: space(2), color: counting ? colors.accent : colors.muted }}>{status}</Txt>
         <Txt
-          style={{ fontFamily: fonts.semibold, fontSize: 76, lineHeight: 92, marginTop: space(3), color: running ? colors.ink : colors.muted, fontVariant: ['tabular-nums'] }}
+          style={{ fontFamily: fonts.semibold, fontSize: 76, lineHeight: 92, marginTop: space(1), color: counting ? colors.ink : colors.muted, fontVariant: ['tabular-nums'] }}
           accessibilityLiveRegion="polite"
         >
           {formatClock(sec)}
         </Txt>
-        <Txt v="small" style={{ marginTop: space(6) }}>{t.session.tools}</Txt>
+        {listening && !micProblem && (
+          <View style={{ alignItems: 'center', marginTop: space(4), width: '70%' }}>
+            <LevelMeter db={det.levelDb} thresholdDb={thresholdFromSensitivity(settings.detection.sensitivity)} />
+            <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>{t.session.micLocal}</Txt>
+            {det.midiConnected > 0 && <Txt v="small" style={{ textAlign: 'center' }}>{t.session.midiOn(det.midiConnected)}</Txt>}
+            <Txt v="small" style={{ textAlign: 'center' }}>{t.session.keepOpen}</Txt>
+          </View>
+        )}
+        {micProblem && (
+          <Txt style={{ marginTop: space(4), textAlign: 'center', color: colors.danger }}>
+            {det.micError === 'denied' ? t.session.micDenied : t.session.micUnavailable}
+          </Txt>
+        )}
+        {!listening && <Txt v="small" style={{ marginTop: space(6) }}>{t.session.tools}</Txt>}
       </View>
       {stage === 'discard' ? (
         <Confirm text={t.session.discardConfirm} yes={t.session.discard} no={t.cancel} onYes={() => setActive(null)} onNo={() => setStage('run')} />
       ) : (
         <View style={{ gap: space(3), paddingBottom: space(4) }}>
           <View style={{ flexDirection: 'row', gap: space(3) }}>
-            <Button big kind="secondary" label={running ? t.session.pause : t.session.resume} onPress={running ? pause : resume} style={{ flex: 1 }} />
+            {active.paused ? (
+              <Button big kind="secondary" label={t.session.resume} onPress={() => resume(active.mode)} style={{ flex: 1 }} />
+            ) : micProblem ? (
+              <Button big kind="secondary" label={`${t.session.continueIn} ${t.modes.counter}`} onPress={() => resume('counter')} style={{ flex: 1 }} />
+            ) : (
+              <Button big kind="secondary" label={t.session.pause} onPress={pause} style={{ flex: 1 }} />
+            )}
             <Button big label={t.session.finish} onPress={finish} style={{ flex: 1 }} />
           </View>
+          {active.paused && (
+            <Button kind="secondary" label={`${t.session.continueIn} ${t.modes[other]}`} onPress={() => resume(other)} disabled={other === 'auto' && !settings.micNoticeSeen} />
+          )}
           <Button kind="ghost" label={t.session.discard} onPress={() => setStage('discard')} />
         </View>
       )}
     </Screen>
+  );
+}
+
+/** Medidor de volumen: la marca vertical es el umbral a partir del cual cuenta como tocar. */
+export function LevelMeter({ db, thresholdDb }: { db: number; thresholdDb: number }) {
+  const pct = (v: number) => `${Math.round(Math.min(1, Math.max(0, (v + 80) / 80)) * 100)}%` as const;
+  const over = db >= thresholdDb;
+  return (
+    <View style={{ width: '100%', height: 10, borderRadius: 5, backgroundColor: colors.line, overflow: 'hidden' }}>
+      <View style={{ width: pct(db), height: '100%', backgroundColor: over ? colors.accent : colors.muted, borderRadius: 5 }} />
+      <View style={{ position: 'absolute', left: pct(thresholdDb), top: 0, bottom: 0, width: 2, backgroundColor: colors.ink }} />
+    </View>
   );
 }

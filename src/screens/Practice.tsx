@@ -5,6 +5,7 @@ import { Button, Card, Chip, ProgressBar, Section, Txt } from '../components/ui'
 import { goalProgress } from '../goals';
 import { useNav } from '../nav';
 import { useStore } from '../store';
+import { LiveMode } from '../types';
 import { space } from '../theme';
 import { formatDuration, formatWeekday, sameDay } from '../time';
 
@@ -15,6 +16,7 @@ export function Practice() {
   const { t, settings, sessions, updateSettings, setActive, instr } = useStore();
   const { push } = useNav();
   const [instrument, setInstrument] = useState(settings.defaultInstrument);
+  const [mode, setMode] = useState<LiveMode>(settings.defaultMode);
   const [showDnd, setShowDnd] = useState(settings.dndReminder && !dndShownThisLaunch);
 
   const today = new Date();
@@ -31,9 +33,13 @@ export function Practice() {
   };
 
   const start = () => {
-    if (instrument !== settings.defaultInstrument) updateSettings({ defaultInstrument: instrument });
+    if (instrument !== settings.defaultInstrument || mode !== settings.defaultMode) updateSettings({ defaultInstrument: instrument, defaultMode: mode });
     dndShownThisLaunch = true;
-    setActive({ instrument, startedAt: new Date().toISOString(), accumulatedMs: 0, runningSince: Date.now() });
+    setActive({
+      instrument, mode, paused: false, startedAt: new Date().toISOString(), accumulatedMs: 0, autoMs: 0,
+      // En Contador el tiempo corre desde ya; en Automático espera a oírte tocar.
+      runningSince: mode === 'counter' ? Date.now() : null, lastSoundAt: null,
+    });
   };
 
   return (
@@ -66,12 +72,21 @@ export function Practice() {
 
       <Section title={t.practice.mode}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
-          <Chip label={t.modes.counter} selected />
-          <Chip label={`${t.modes.auto} · ${t.practice.autoSoon}`} disabled />
+          <Chip label={t.modes.counter} selected={mode === 'counter'} onPress={() => setMode('counter')} />
+          <Chip label={t.modes.auto} selected={mode === 'auto'} onPress={() => setMode('auto')} />
         </View>
+        <Txt v="small" style={{ marginTop: space(2) }}>{mode === 'auto' ? t.practice.autoHint : t.practice.counterHint}</Txt>
+        {mode === 'auto' && !settings.micNoticeSeen && (
+          <Card style={{ marginTop: space(3) }}>
+            <Txt v="label">{t.practice.micTitle}</Txt>
+            <Txt style={{ marginTop: space(1) }}>{t.practice.micBody}</Txt>
+            <Txt v="muted" style={{ marginTop: space(2), fontStyle: 'italic' }}>{t.practice.micQuote}</Txt>
+            <Button kind="secondary" label={t.practice.micOk} onPress={() => updateSettings({ micNoticeSeen: true })} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
+          </Card>
+        )}
       </Section>
 
-      <Button big label={t.practice.start} onPress={start} style={{ marginTop: space(10) }} />
+      <Button big label={t.practice.start} onPress={start} disabled={mode === 'auto' && !settings.micNoticeSeen} style={{ marginTop: space(10) }} />
       <Button kind="ghost" label={t.practice.addManual} onPress={() => push({ name: 'manual' })} style={{ marginTop: space(3) }} />
     </Screen>
   );

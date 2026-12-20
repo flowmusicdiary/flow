@@ -23,6 +23,9 @@ const defaultSettings = (): Settings => ({
   theme: 'system',
   goal: null,
   reminder: { enabled: false, hour: 19, minute: 0 },
+  defaultMode: 'counter',
+  detection: { sensitivity: 50, graceSec: 4, midi: true },
+  micNoticeSeen: false,
 });
 
 interface Store {
@@ -38,7 +41,8 @@ interface Store {
   deleteSession: (id: string) => void;
   /** Añade las sesiones que aún no existen (por id). Devuelve cuántas se añadieron. */
   importSessions: (incoming: Session[]) => number;
-  setActive: (a: ActiveSession | null) => void;
+  /** persist=false actualiza solo en memoria (para cambios muy frecuentes del detector). */
+  setActive: (a: ActiveSession | null, persist?: boolean) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -59,7 +63,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ]);
         if (s) setSettings({ ...defaultSettings(), ...JSON.parse(s) });
         if (ss) setSessions(JSON.parse(ss));
-        if (a) setActiveState(JSON.parse(a));
+        if (a) setActiveState(normalizeActive(JSON.parse(a)));
       } catch (e) {
         console.warn('Flow: could not load data', e);
       }
@@ -97,9 +101,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return fresh.length;
   }, [sessions]);
 
-  const setActive = useCallback((a: ActiveSession | null) => {
+  const setActive = useCallback((a: ActiveSession | null, save = true) => {
     setActiveState(a);
-    persist(KEYS.active, a);
+    if (save) persist(KEYS.active, a);
   }, []);
 
   const value = useMemo<Store>(() => {
@@ -121,7 +125,23 @@ export function useStore() {
   return v;
 }
 
+/** Completa sesiones activas guardadas por versiones anteriores. Un tramo automático a medias se cierra en el último sonido oído. */
+function normalizeActive(a: Partial<ActiveSession> & { instrument: string; startedAt: string }): ActiveSession {
+  const mode = a.mode ?? 'counter';
+  let accumulatedMs = a.accumulatedMs ?? 0;
+  let autoMs = a.autoMs ?? 0;
+  let runningSince = a.runningSince ?? null;
+  if (mode === 'auto' && runningSince) {
+    const seg = Math.max(0, (a.lastSoundAt ?? runningSince) - runningSince);
+    accumulatedMs += seg; autoMs += seg; runningSince = null;
+  }
+  return { instrument: a.instrument, startedAt: a.startedAt, mode, paused: a.paused ?? (mode === 'counter' && runningSince === null), accumulatedMs, autoMs, runningSince, lastSoundAt: null };
+}
+
 /** Tiempo transcurrido de la sesión activa, en ms. */
 export function elapsedMs(a: ActiveSession, now = Date.now()) {
-  return a.accumulatedMs + (a.runningSince ? now - a.runningSince : 0);
+  if (!a.runningSince) return a.accumulatedMs;
+  // En Automático solo cuenta hasta el último sonido: el silencio final no suma.
+  const end = a.mode === 'auto' ? (a.lastSoundAt ?? a.runningSince) : now;
+  return a.accumulatedMs + Math.max(0, end - a.runningSince);
 }

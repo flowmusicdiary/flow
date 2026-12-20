@@ -1,6 +1,6 @@
 {
   "name": "flow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.2",
@@ -8,6 +8,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/slider": "5.2.1",
     "expo": "~58.1.4",
+    "expo-audio": "~58.0.12",
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
@@ -31,7 +32,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "deploy:web": "bash scripts/deploy-web.sh"
   },
   "private": true
 }

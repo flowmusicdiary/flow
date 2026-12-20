@@ -12,9 +12,11 @@ Diseñada por / Designed by **Héctor de Miguel**.
 
 Flow es una app gratuita, sin ánimo de lucro y de código abierto para registrar tu práctica musical en Android, iOS y web. Sin anuncios y sin cuenta obligatoria: tus datos se quedan en tu móvil.
 
-### Qué hace (versión 1.0)
+### Qué hace (versión 1.1)
 
 - **Modo Contador**: cronómetro con pausa; la sesión se guarda con la fecha y hora del teléfono.
+- **Modo Automático**: escucha el micrófono y suma tiempo solo mientras tocas; se pausa tras unos segundos de silencio. Sensibilidad ajustable con medidor en vivo. En el navegador también detecta pianos digitales por MIDI. El audio se mide en el dispositivo y se descarta: nunca se graba ni se envía.
+- Automático y Contador se alternan pausando la sesión.
 - **Modo Manual**: añade una práctica que olvidaste registrar, eligiendo fecha, hora y duración. Lleva la etiqueta «Manual».
 - Título, notas y puntuación sobre 20 opcionales. Sin título se muestra «Practice · fecha».
 - **Historial** con vista semanal y mensual (hasta 2099), detalle, edición y borrado de sesiones.
@@ -28,7 +30,7 @@ Flow es una app gratuita, sin ánimo de lucro y de código abierto para registra
 - Sección «Sobre Flow» y [política de privacidad](PRIVACY.md).
 - Estética de tinta electrónica cálida, tipografía de palo seco y animaciones suaves.
 
-Próximamente: modo Automático (micrófono y MIDI), metrónomo y afinador dentro de la sesión, copia de seguridad en la nube con inicio de sesión opcional.
+Próximamente: MIDI en la app del móvil, metrónomo y afinador dentro de la sesión, copia de seguridad en la nube con inicio de sesión opcional.
 
 ### Probarla en tu móvil
 
@@ -65,9 +67,11 @@ src/components/       piezas reutilizables
 
 Flow is a free, non-profit, open-source app for logging your music practice on Android, iOS and the web. No ads and no mandatory account: your data stays on your phone.
 
-### What it does (version 1.0)
+### What it does (version 1.1)
 
 - **Timer mode**: a stopwatch with pause; the session is saved with the phone's date and time.
+- **Automatic mode**: listens to the microphone and adds time only while you play; pauses after a few seconds of silence. Adjustable sensitivity with a live meter. In the browser it also detects digital pianos via MIDI. Audio is measured on the device and thrown away: never recorded or sent.
+- Switch between Automatic and Timer by pausing the session.
 - **Manual mode**: add a practice you forgot to log, choosing date, time and duration. It is tagged "Manual".
 - Optional title, notes and a score out of 20. Without a title it shows "Practice · date".
 - **History** with weekly and monthly views (up to 2099), plus session details, editing and deleting.
@@ -81,7 +85,7 @@ Flow is a free, non-profit, open-source app for logging your music practice on A
 - "About Flow" section and [privacy policy](PRIVACY.md).
 - Warm e-ink look, sans-serif type and subtle animations.
 
-Coming soon: Automatic mode (microphone and MIDI), metronome and tuner inside a session, cloud backup with optional sign-in.
+Coming soon: MIDI in the phone app, metronome and tuner inside a session, cloud backup with optional sign-in.
 
 ### Try it on your phone
 

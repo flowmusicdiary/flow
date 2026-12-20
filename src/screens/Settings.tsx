@@ -4,7 +4,12 @@ import { exportBackup, pickBackup } from '../backup';
 import { cancelReminders, remindersSupported, scheduleDailyReminder } from '../reminders';
 import { formatDuration, pad } from '../time';
 import { Screen } from '../components/Screen';
+import Slider from '@react-native-community/slider';
 import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
+import { thresholdFromSensitivity } from '../detection/levels';
+import { useDetector } from '../detection/useDetector';
+import { midiSupported } from '../detection/useMidi';
+import { LevelMeter } from './ActiveSession';
 import { INSTRUMENT_KEYS } from '../i18n';
 import { useNav } from '../nav';
 import { useStore } from '../store';
@@ -70,6 +75,11 @@ export function Settings() {
     if (!ok) setReminderMsg(t.settings.reminderDenied);
   };
 
+  const det = settings.detection;
+  const setDet = (patch: Partial<typeof det>) => updateSettings({ detection: { ...det, ...patch } });
+  const [testing, setTesting] = useState(false);
+  const test = useDetector({ active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.midi, onSound: () => {} });
+
   const goal = settings.goal;
   const setGoalPeriod = (period: 'day' | 'week' | null) =>
     updateSettings({ goal: period ? { period, minutes: goal?.period === period ? goal.minutes : period === 'day' ? 30 : 180 } : null });
@@ -126,6 +136,52 @@ export function Settings() {
         ) : (
           <Button kind="secondary" label={`+ ${t.settings.addInstrument}`} onPress={() => setAdding(true)} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
         )}
+      </Section>
+
+      <Section title={t.settings.auto}>
+        <Txt>{t.settings.sensitivity}: {det.sensitivity}</Txt>
+        <Slider
+          minimumValue={0}
+          maximumValue={100}
+          step={1}
+          value={det.sensitivity}
+          onSlidingComplete={(v: number) => setDet({ sensitivity: Math.round(v) })}
+          minimumTrackTintColor={colors.accent}
+          maximumTrackTintColor={colors.line}
+          thumbTintColor={colors.accent}
+          style={{ height: 40 }}
+        />
+        <Txt v="small">{t.settings.sensitivityHint}</Txt>
+        <Button kind="secondary" label={testing ? t.settings.stopTest : t.settings.testMic} onPress={() => setTesting(!testing)} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
+        {testing && (
+          <View style={{ marginTop: space(3) }}>
+            {test.micError ? (
+              <Txt style={{ color: colors.danger }}>{test.micError === 'denied' ? t.session.micDenied : t.session.micUnavailable}</Txt>
+            ) : (
+              <>
+                <LevelMeter db={test.levelDb} thresholdDb={thresholdFromSensitivity(det.sensitivity)} />
+                <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : colors.muted }}>{test.hearing ? t.session.playing : t.session.listening}</Txt>
+              </>
+            )}
+          </View>
+        )}
+        <Txt style={{ marginTop: space(5) }}>{t.settings.grace}</Txt>
+        <View style={{ marginTop: space(2) }}>
+          <Stepper value={det.graceSec} min={2} max={30} onChange={(graceSec) => setDet({ graceSec })} format={(v) => `${v} s`} />
+        </View>
+        <Txt v="small" style={{ marginTop: space(1) }}>{t.settings.graceHint}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(5) }}>
+          <Txt style={{ flex: 1 }}>{t.settings.midi}</Txt>
+          <Switch
+            value={det.midi && midiSupported}
+            disabled={!midiSupported}
+            onValueChange={(midi) => setDet({ midi })}
+            trackColor={{ true: colors.accent, false: colors.line }}
+            thumbColor={colors.paper}
+            {...({ activeThumbColor: colors.paper } as object)}
+          />
+        </View>
+        <Txt v="small">{t.settings.midiHint}</Txt>
       </Section>
 
       <Section title={t.settings.goal}>

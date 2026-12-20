@@ -2,7 +2,7 @@
   "expo": {
     "name": "Flow",
     "slug": "flow",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -26,7 +26,13 @@
     "plugins": [
       "expo-font",
       "expo-localization",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Flow usa el micrófono solo para saber si estás tocando. El sonido se mide en tu móvil y se descarta: nunca se graba ni se envía."
+        }
+      ]
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",

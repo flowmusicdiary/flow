@@ -28,17 +28,34 @@ export interface Settings {
   goal: Goal | null;
   /** Recordatorio diario para practicar. */
   reminder: { enabled: boolean; hour: number; minute: number };
+  /** Modo con el que empieza la próxima sesión. */
+  defaultMode: LiveMode;
+  /** Ajustes del modo Automático. */
+  detection: { sensitivity: number; graceSec: number; midi: boolean };
+  /** Ya se mostró el aviso de privacidad del micrófono. */
+  micNoticeSeen: boolean;
 }
+
+export type LiveMode = 'counter' | 'auto';
 
 export interface Goal {
   period: 'day' | 'week';
   minutes: number;
 }
 
-/** Sesión en curso (modo Contador). Se guarda para no perderla si se cierra la app. */
+/** Sesión en curso (Contador o Automático). Se guarda para no perderla si se cierra la app. */
 export interface ActiveSession {
   instrument: string;
   startedAt: string;
+  mode: LiveMode;
+  /** Pausada por el usuario. En Automático, sin pausa, el detector decide cuándo corre el tiempo. */
+  paused: boolean;
+  /** Tiempo ya sumado, en ms. */
   accumulatedMs: number;
+  /** Parte del tiempo sumada en modo Automático. */
+  autoMs: number;
+  /** Inicio del tramo que está contando ahora mismo, o null. */
   runningSince: number | null;
+  /** Automático: último instante en que se oyó tocar dentro del tramo actual. */
+  lastSoundAt?: number | null;
 }
