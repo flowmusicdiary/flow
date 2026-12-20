@@ -116,10 +116,16 @@ export function detectPitch(buf: Float32Array, sampleRate: number): number | nul
 const NAMES = {
   es: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
   en: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+  // En alemán, el Si natural se llama H.
+  de: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'H'],
+  fr: ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+  ja: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+  ko: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+  zh: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
 };
 
 /** Nota más cercana a una frecuencia y su desviación en cents (−50 a +50). */
-export function noteOf(freq: number, lang: 'es' | 'en', a4 = 440) {
+export function noteOf(freq: number, lang: keyof typeof NAMES, a4 = 440) {
   const midi = 69 + 12 * Math.log2(freq / a4);
   const rounded = Math.round(midi);
   const cents = Math.round((midi - rounded) * 100);

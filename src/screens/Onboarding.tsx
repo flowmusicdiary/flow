@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Button, Chip, Field, Section, Txt } from '../components/ui';
-import { INSTRUMENT_KEYS } from '../i18n';
+import { INSTRUMENT_KEYS, LANGUAGES } from '../i18n';
 import { useStore } from '../store';
 import { space } from '../theme';
 
@@ -27,8 +27,9 @@ export function Onboarding() {
 
       <Section title={t.onboarding.chooseLang}>
         <View style={{ flexDirection: 'row', gap: space(2) }}>
-          <Chip label="Español" selected={settings.language === 'es'} onPress={() => updateSettings({ language: 'es' })} />
-          <Chip label="English" selected={settings.language === 'en'} onPress={() => updateSettings({ language: 'en' })} />
+          {LANGUAGES.map((l) => (
+            <Chip key={l.code} label={l.label} selected={settings.language === l.code} onPress={() => updateSettings({ language: l.code })} />
+          ))}
         </View>
       </Section>
 

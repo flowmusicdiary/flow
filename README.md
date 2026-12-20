@@ -23,7 +23,7 @@ Flow es una app gratuita, sin ánimo de lucro y de código abierto para registra
 - **Piezas y etiquetas** en cada sesión, con el tiempo acumulado por obra y por etiqueta.
 - **Historial** con vista semanal y mensual (hasta 2099), detalle, edición y borrado de sesiones.
 - **Progreso**: rachas, totales, tiempo por semana, evolución de la puntuación, mapa de calor del último año y tiempo por instrumento, obra y etiqueta.
-- Primer arranque con idioma (español / inglés) e instrumento; el último usado queda como predeterminado.
+- Primer arranque con idioma (español, inglés, alemán, francés, japonés, coreano o chino) e instrumento; el último usado queda como predeterminado.
 - Recordatorio de No molestar con opción «No volver a mostrar».
 - Objetivos diarios o semanales de tiempo, con su barra de progreso.
 - Recordatorio diario para practicar (notificación local).
@@ -54,6 +54,7 @@ Versión web de prueba: `npx expo start --web`, o `npx expo export --platform we
 App.tsx               navegación principal (3 pestañas + pantallas apiladas)
 src/store.tsx         datos guardados en el dispositivo (AsyncStorage)
 src/i18n.ts           textos en español e inglés
+src/locales/          alemán, francés, japonés, coreano y chino
 src/theme.ts          colores y tipografía (Bricolage Grotesque)
 src/screens/          pantallas
 src/components/       piezas reutilizables
@@ -80,7 +81,7 @@ Flow is a free, non-profit, open-source app for logging your music practice on A
 - **Pieces and tags** on each session, with accumulated time per piece and per tag.
 - **History** with weekly and monthly views (up to 2099), plus session details, editing and deleting.
 - **Progress**: streaks, totals, time per week, score trend, last-year heatmap and time per instrument, piece and tag.
-- First launch asks for language (Spanish / English) and instrument; the last one used becomes the default.
+- First launch asks for language (Spanish, English, German, French, Japanese, Korean or Chinese) and instrument; the last one used becomes the default.
 - Do Not Disturb reminder with a "Don't show again" option.
 - Daily or weekly time goals with a progress bar.
 - Daily practice reminder (local notification).
@@ -111,6 +112,7 @@ Web test version: `npx expo start --web`, or `npx expo export --platform web` to
 App.tsx               main navigation (3 tabs + stacked screens)
 src/store.tsx         data stored on the device (AsyncStorage)
 src/i18n.ts           Spanish and English texts
+src/locales/          German, French, Japanese, Korean and Chinese
 src/theme.ts          colours and typography (Bricolage Grotesque)
 src/screens/          screens
 src/components/       reusable pieces

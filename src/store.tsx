@@ -8,7 +8,8 @@ const KEYS = { settings: 'flow.settings.v1', sessions: 'flow.sessions.v1', activ
 
 function deviceLang(): Lang {
   try {
-    return getLocales()[0]?.languageCode === 'es' ? 'es' : 'en';
+    const code = getLocales()[0]?.languageCode ?? 'en';
+    return (['es', 'en', 'de', 'fr', 'ja', 'ko', 'zh'] as Lang[]).includes(code as Lang) ? (code as Lang) : 'en';
   } catch {
     return 'es';
   }

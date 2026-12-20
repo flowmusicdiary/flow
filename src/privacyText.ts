@@ -1,4 +1,9 @@
 import { Lang } from './types';
+import { dePrivacy } from './locales/de';
+import { frPrivacy } from './locales/fr';
+import { jaPrivacy } from './locales/ja';
+import { koPrivacy } from './locales/ko';
+import { zhPrivacy } from './locales/zh';
 
 /** Texto de la política de privacidad. Mantener igual que PRIVACY.md. */
 export const PRIVACY_UPDATED = '2026-12-20';
@@ -30,4 +35,9 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
       { h: 'Contact', p: "For any privacy question, open an issue in Flow's GitHub repository." },
     ],
   },
+  de: dePrivacy,
+  fr: frPrivacy,
+  ja: jaPrivacy,
+  ko: koPrivacy,
+  zh: zhPrivacy,
 };

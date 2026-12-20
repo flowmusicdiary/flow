@@ -13,7 +13,7 @@ import { useVoiceFilter } from '../detection/useVoiceFilter';
 import { bluetoothMidiSupported, midiSupported, scanBluetoothMidi } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
-import { INSTRUMENT_KEYS } from '../i18n';
+import { INSTRUMENT_KEYS, LANGUAGES } from '../i18n';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
@@ -117,8 +117,9 @@ export function Settings({ section }: { section?: SettingsSection }) {
         <>
       <Section title={t.settings.language}>
         <View style={{ flexDirection: 'row', gap: space(2) }}>
-          <Chip label="Español" selected={settings.language === 'es'} onPress={() => updateSettings({ language: 'es' })} />
-          <Chip label="English" selected={settings.language === 'en'} onPress={() => updateSettings({ language: 'en' })} />
+          {LANGUAGES.map((l) => (
+            <Chip key={l.code} label={l.label} selected={settings.language === l.code} onPress={() => updateSettings({ language: l.code })} />
+          ))}
         </View>
       </Section>
 

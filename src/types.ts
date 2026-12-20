@@ -1,5 +1,5 @@
 export type Mode = 'counter' | 'manual' | 'auto';
-export type Lang = 'es' | 'en';
+export type Lang = 'es' | 'en' | 'de' | 'fr' | 'ja' | 'ko' | 'zh';
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Session {
