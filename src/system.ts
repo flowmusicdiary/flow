@@ -29,3 +29,11 @@ export function useDndAccess() {
   }, []);
   return granted;
 }
+
+/** Icono de la app en Android (claro u oscuro). */
+export function getAppIcon(): 'light' | 'dark' {
+  try { return FlowSystem?.getAppIcon() ?? 'light'; } catch { return 'light'; }
+}
+export function setAppIcon(icon: 'light' | 'dark') {
+  try { return FlowSystem?.setAppIcon(icon) ?? false; } catch { return false; }
+}

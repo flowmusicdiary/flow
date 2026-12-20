@@ -165,6 +165,8 @@ export const ko: Dict = {
     themeSystem: '시스템',
     themeLight: '라이트',
     themeDark: '다크',
+    appIcon: '앱 아이콘',
+    appIconHint: '홈 화면의 아이콘입니다. 변경이 반영되기까지 몇 초 걸릴 수 있어요.',
     instruments: '악기',
     default: '기본',
     makeDefault: '기본으로 설정',

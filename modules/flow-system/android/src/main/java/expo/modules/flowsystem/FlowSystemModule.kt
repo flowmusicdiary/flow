@@ -2,7 +2,9 @@ package expo.modules.flowsystem
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import expo.modules.kotlin.modules.Module
@@ -51,6 +53,25 @@ class FlowSystemModule : Module() {
         previousFilter = null
       }
       true
+    }
+
+    // Icono de la app: activa el alias claro u oscuro (ver plugins/withIconChoice.js).
+    Function("getAppIcon") {
+      val pm = context.packageManager
+      val dark = ComponentName(context.packageName, "${context.packageName}.IconDark")
+      if (pm.getComponentEnabledSetting(dark) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) "dark" else "light"
+    }
+
+    Function("setAppIcon") { icon: String ->
+      val pm = context.packageManager
+      val pkg = context.packageName
+      val on = PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+      val off = PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+      try {
+        pm.setComponentEnabledSetting(ComponentName(pkg, "$pkg.IconDark"), if (icon == "dark") on else off, PackageManager.DONT_KILL_APP)
+        pm.setComponentEnabledSetting(ComponentName(pkg, "$pkg.IconLight"), if (icon == "dark") off else on, PackageManager.DONT_KILL_APP)
+        true
+      } catch (_: Exception) { false }
     }
 
     OnDestroy {

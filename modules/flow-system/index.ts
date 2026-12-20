@@ -10,6 +10,9 @@ interface FlowSystemNative {
   openDndSettings(): void;
   /** Activa No molestar (solo prioritarias) o devuelve el modo que había antes. */
   setDnd(on: boolean): boolean;
+  /** Icono de la pantalla de inicio: claro u oscuro. */
+  getAppIcon(): 'light' | 'dark';
+  setAppIcon(icon: 'light' | 'dark'): boolean;
 }
 
 /** null fuera de Android o en Expo Go. */

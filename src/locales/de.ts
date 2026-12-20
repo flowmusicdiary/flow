@@ -165,6 +165,8 @@ export const de: Dict = {
     themeSystem: 'System',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
+    appIcon: 'App-Symbol',
+    appIconHint: 'Das Symbol auf deinem Startbildschirm. Die Änderung kann ein paar Sekunden dauern.',
     instruments: 'Instrumente',
     default: 'Standard',
     makeDefault: 'Als Standard',

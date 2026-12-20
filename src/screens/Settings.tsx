@@ -10,7 +10,7 @@ import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { useMicSamples } from '../detection/useMicSamples';
 import { useVoiceFilter } from '../detection/useVoiceFilter';
-import { openDndSettings, systemSupported, useDndAccess } from '../system';
+import { getAppIcon, openDndSettings, setAppIcon, systemSupported, useDndAccess } from '../system';
 import { bluetoothMidiSupported, midiSupported, scanBluetoothMidi } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
@@ -136,6 +136,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
           <Chip label={t.settings.themeLight} selected={settings.theme === 'light'} onPress={() => updateSettings({ theme: 'light' })} />
           <Chip label={t.settings.themeDark} selected={settings.theme === 'dark'} onPress={() => updateSettings({ theme: 'dark' })} />
         </View>
+        {systemSupported && <AppIconChoice />}
       </Section>
 
       <Section title={t.settings.instruments}>
@@ -417,5 +418,25 @@ export function Settings({ section }: { section?: SettingsSection }) {
         </View>
       )}
     </Screen>
+  );
+}
+
+/** Android no cambia el icono de inicio con el modo oscuro: aquí se elige a mano. */
+function AppIconChoice() {
+  const { t } = useStore();
+  const [icon, setIcon] = React.useState<'light' | 'dark'>(() => getAppIcon());
+  const choose = (v: 'light' | 'dark') => {
+    setIcon(v);
+    setAppIcon(v);
+  };
+  return (
+    <View style={{ marginTop: space(4) }}>
+      <Txt v="label">{t.settings.appIcon}</Txt>
+      <View style={{ flexDirection: 'row', gap: space(2), marginTop: space(2) }}>
+        <Chip label={t.settings.themeLight} selected={icon === 'light'} onPress={() => choose('light')} />
+        <Chip label={t.settings.themeDark} selected={icon === 'dark'} onPress={() => choose('dark')} />
+      </View>
+      <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.appIconHint}</Txt>
+    </View>
   );
 }

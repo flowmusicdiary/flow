@@ -165,6 +165,8 @@ export const zh: Dict = {
     themeSystem: '跟随系统',
     themeLight: '浅色',
     themeDark: '深色',
+    appIcon: '应用图标',
+    appIconHint: '主屏幕上的图标。更改可能需要几秒钟才会显示。',
     instruments: '乐器',
     default: '默认',
     makeDefault: '设为默认',

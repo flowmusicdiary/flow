@@ -165,6 +165,8 @@ export const ja: Dict = {
     themeSystem: 'システム',
     themeLight: 'ライト',
     themeDark: 'ダーク',
+    appIcon: 'アプリアイコン',
+    appIconHint: 'ホーム画面のアイコンです。反映まで数秒かかることがあります。',
     instruments: '楽器',
     default: 'デフォルト',
     makeDefault: 'デフォルトにする',

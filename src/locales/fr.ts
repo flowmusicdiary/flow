@@ -165,6 +165,8 @@ export const fr: Dict = {
     themeSystem: 'Système',
     themeLight: 'Clair',
     themeDark: 'Sombre',
+    appIcon: "Icône de l'app",
+    appIconHint: "L'icône de ton écran d'accueil. Le changement peut prendre quelques secondes.",
     instruments: 'Instruments',
     default: 'par défaut',
     makeDefault: 'Par défaut',

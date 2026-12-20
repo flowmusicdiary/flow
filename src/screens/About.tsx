@@ -1,6 +1,7 @@
 import React from 'react';
-import { Linking, Pressable } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import app from '../../app.json';
+import { FlowLogo } from '../components/FlowLogo';
 import { Section, Txt } from '../components/ui';
 import { useStore } from '../store';
 import { space } from '../theme';
@@ -12,7 +13,10 @@ export function AboutContent() {
   const { t } = useStore();
   return (
     <>
-      <Txt v="muted" style={{ fontStyle: 'italic', marginTop: space(2) }}>{t.tagline} {t.taglineSub}</Txt>
+      <View style={{ alignItems: 'center', marginTop: space(4) }}>
+        <FlowLogo size={88} />
+      </View>
+      <Txt v="muted" style={{ fontStyle: 'italic', marginTop: space(3), textAlign: 'center' }}>{t.tagline} {t.taglineSub}</Txt>
       <Section title={t.about.abstractTitle}>
         <Txt>{t.about.abstract}</Txt>
       </Section>

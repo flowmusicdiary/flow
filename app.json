@@ -8,13 +8,17 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "io.github.flowmusicdiary.flow"
+      "bundleIdentifier": "io.github.flowmusicdiary.flow",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#EFE9DC",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -35,15 +39,24 @@
         {
           "microphonePermission": "Flow usa el micrófono solo para saber si estás tocando. El sonido se mide en tu móvil y se descarta: nunca se graba ni se envía."
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#EFE9DC",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#1F1D1A"
+          }
+        }
+      ],
+      "./plugins/withIconChoice"
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",
-    "backgroundColor": "#EFE9DC",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#EFE9DC"
-    }
+    "backgroundColor": "#EFE9DC"
   }
 }
