@@ -1,0 +1,61 @@
+# Compila la app de Android (.apk) en los servidores de GitHub, sin cuentas extra.
+# - Al publicar una release, el .apk se adjunta a esa release.
+# - También se puede lanzar a mano desde la pestaña Actions ("Run workflow").
+name: Android APK
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el proyecto Android
+        run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_OFFLINE: 1
+          CI: 1
+
+      - name: Compilar el .apk
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Nombrar el archivo
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Flow-$VERSION.apk"
+          echo "file=dist/Flow-$VERSION.apk" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flow-android-apk
+          path: ${{ steps.apk.outputs.file }}
+
+      - name: Adjuntar a la release
+        if: github.event_name == 'release'
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.file }}" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
