@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 
 type MIDIMessage = { data: Uint8Array };
-type MIDIInput = { onmidimessage: ((e: MIDIMessage) => void) | null };
+type MIDIInput = { id: string; name?: string; onmidimessage: ((e: MIDIMessage) => void) | null };
 type MIDIAccess = { inputs: Map<string, MIDIInput>; onstatechange: (() => void) | null };
 
 export const midiSupported = typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator;
+/** En el navegador, el Bluetooth MIDI se enlaza desde el sistema operativo, no desde Flow. */
+export const bluetoothMidiSupported = false;
+export async function scanBluetoothMidi(): Promise<{ id: string; name: string }[] | 'denied'> {
+  return [];
+}
 
 /** Piano digital por MIDI (USB o Bluetooth) en navegadores compatibles, como Chrome. Cada nota cuenta como sonido. */
-export function useMidi(active: boolean, onNote: (at: number) => void) {
+export function useMidi(active: boolean, onNote: (at: number) => void, _bluetoothIds: string[] = []) {
   const cb = useRef(onNote);
   cb.current = onNote;
-  const [connected, setConnected] = useState(0);
+  const [devices, setDevices] = useState<{ id: string; name: string }[]>([]);
 
   useEffect(() => {
     if (!active || !midiSupported) return;
@@ -18,9 +23,9 @@ export function useMidi(active: boolean, onNote: (at: number) => void) {
     let cancelled = false;
     const bind = () => {
       if (!access) return;
-      let n = 0;
+      const list: { id: string; name: string }[] = [];
       access.inputs.forEach((input) => {
-        n++;
+        list.push({ id: input.id, name: input.name || 'MIDI' });
         input.onmidimessage = (e) => {
           const [status, , velocity] = e.data;
           const kind = status & 0xf0;
@@ -28,7 +33,7 @@ export function useMidi(active: boolean, onNote: (at: number) => void) {
           if ((kind === 0x90 && velocity > 0) || kind === 0xb0) cb.current(Date.now());
         };
       });
-      setConnected(n);
+      setDevices(list);
     };
     (navigator as unknown as { requestMIDIAccess: () => Promise<MIDIAccess> })
       .requestMIDIAccess()
@@ -38,7 +43,7 @@ export function useMidi(active: boolean, onNote: (at: number) => void) {
         a.onstatechange = bind;
         bind();
       })
-      .catch(() => setConnected(0));
+      .catch(() => setDevices([]));
     return () => {
       cancelled = true;
       if (access) {
@@ -48,5 +53,5 @@ export function useMidi(active: boolean, onNote: (at: number) => void) {
     };
   }, [active]);
 
-  return { connected };
+  return { connected: devices.length, devices };
 }

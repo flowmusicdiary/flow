@@ -24,7 +24,7 @@ const defaultSettings = (): Settings => ({
   goal: null,
   reminder: { enabled: false, hour: 19, minute: 0 },
   defaultMode: 'counter',
-  detection: { sensitivity: 50, graceSec: 4, midi: true, ignoreSpeech: true },
+  detection: { source: 'audio', sensitivity: 50, graceSec: 4, ignoreSpeech: true, bluetooth: [] },
   micNoticeSeen: false,
   tools: { bpm: 80, beats: 4, a4: 440 },
 });

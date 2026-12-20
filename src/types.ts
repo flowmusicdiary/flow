@@ -35,7 +35,13 @@ export interface Settings {
   /** Modo con el que empieza la próxima sesión. */
   defaultMode: LiveMode;
   /** Ajustes del modo Automático. */
-  detection: { sensitivity: number; graceSec: number; midi: boolean; ignoreSpeech: boolean };
+  detection: {
+    /** Cómo escucha Flow en el modo Automático: micrófono (o entrada de audio USB) o instrumento MIDI. */
+    source: 'audio' | 'midi';
+    sensitivity: number; graceSec: number; ignoreSpeech: boolean;
+    /** Instrumentos Bluetooth MIDI enlazados (Android). */
+    bluetooth: { id: string; name: string }[];
+  };
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
   /** Último tempo y compás del metrónomo, y La de referencia del afinador. */

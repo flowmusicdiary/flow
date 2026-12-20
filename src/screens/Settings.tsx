@@ -10,7 +10,7 @@ import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { useMicSamples } from '../detection/useMicSamples';
 import { useVoiceFilter } from '../detection/useVoiceFilter';
-import { midiSupported } from '../detection/useMidi';
+import { bluetoothMidiSupported, midiSupported, scanBluetoothMidi } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
 import { INSTRUMENT_KEYS } from '../i18n';
@@ -85,9 +85,22 @@ export function Settings({ section }: { section?: SettingsSection }) {
   const det = settings.detection;
   const setDet = (patch: Partial<typeof det>) => updateSettings({ detection: { ...det, ...patch } });
   const [testing, setTesting] = useState(false);
-  const testVoice = useVoiceFilter(testing && det.ignoreSpeech);
-  const test = useDetector({ active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.midi, onSound: () => {}, speechRef: testVoice.speechRef });
-  const testMic = useMicSamples(testing, (samples, rate, at) => {
+  const testAudio = testing && det.source === 'audio';
+  const testVoice = useVoiceFilter(testAudio && det.ignoreSpeech);
+  const test = useDetector({
+    active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.source === 'midi',
+    bluetoothIds: det.bluetooth.map((d) => d.id), onSound: () => {}, speechRef: testVoice.speechRef,
+  });
+  const [scanning, setScanning] = useState(false);
+  const [found, setFound] = useState<{ id: string; name: string }[] | null>(null);
+  const [btDenied, setBtDenied] = useState(false);
+  const scanBt = async () => {
+    setScanning(true); setFound(null); setBtDenied(false);
+    const r = await scanBluetoothMidi().catch(() => [] as { id: string; name: string }[]);
+    setScanning(false);
+    if (r === 'denied') setBtDenied(true); else setFound(r);
+  };
+  const testMic = useMicSamples(testAudio, (samples, rate, at) => {
     testVoice.push(samples, rate);
     test.pushLevel(rmsDb(samples), at);
   });
@@ -157,62 +170,96 @@ export function Settings({ section }: { section?: SettingsSection }) {
       {section === 'practice' && (
         <>
       <Section title={t.settings.auto}>
-        <Txt>{t.settings.sensitivity}: {det.sensitivity}</Txt>
-        <Slider
-          minimumValue={0}
-          maximumValue={100}
-          step={1}
-          value={det.sensitivity}
-          onSlidingComplete={(v: number) => setDet({ sensitivity: Math.round(v) })}
-          minimumTrackTintColor={colors.accent}
-          maximumTrackTintColor={colors.line}
-          thumbTintColor={colors.accent}
-          style={{ height: 40 }}
-        />
-        <Txt v="small">{t.settings.sensitivityHint}</Txt>
-        <Button kind="secondary" label={testing ? t.settings.stopTest : t.settings.testMic} onPress={() => setTesting(!testing)} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
-        {testing && (
-          <View style={{ marginTop: space(3) }}>
-            {testMic.error ? (
-              <Txt style={{ color: colors.danger }}>{testMic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable}</Txt>
-            ) : (
-              <>
-                <LevelMeter db={test.levelDb} thresholdDb={thresholdFromSensitivity(det.sensitivity)} />
-                <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : colors.muted }}>{test.hearing ? t.session.playing : testVoice.speech && test.levelDb >= thresholdFromSensitivity(det.sensitivity) ? t.session.speech : t.session.listening}</Txt>
-              </>
-            )}
-          </View>
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(5) }}>
-          <Txt style={{ flex: 1 }}>{t.settings.ignoreSpeech}</Txt>
-          <Switch
-            value={det.ignoreSpeech}
-            onValueChange={(ignoreSpeech) => setDet({ ignoreSpeech })}
-            trackColor={{ true: colors.accent, false: colors.line }}
-            thumbColor={colors.paper}
-            {...({ activeThumbColor: colors.paper } as object)}
-          />
+        <Txt>{t.settings.source}</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
+          <Chip label={t.settings.sourceAudio} selected={det.source === 'audio'} onPress={() => { setTesting(false); setDet({ source: 'audio' }); }} />
+          <Chip label={t.settings.sourceMidi} selected={det.source === 'midi'} onPress={() => { setTesting(false); setDet({ source: 'midi' }); }} />
         </View>
-        <Txt v="small">{t.settings.ignoreSpeechHint}</Txt>
-        {testing && testVoice.status === 'loading' && <Txt v="small" style={{ color: colors.muted }}>{t.settings.voiceLoading}</Txt>}
-        {testVoice.status === 'error' && <Txt v="small" style={{ color: colors.danger }}>{t.settings.voiceError}</Txt>}
+        <Txt v="small" style={{ marginTop: space(2) }}>{det.source === 'audio' ? t.settings.sourceAudioHint : t.settings.sourceMidiHint}</Txt>
+
+        {det.source === 'audio' ? (
+          <>
+            <Txt style={{ marginTop: space(5) }}>{t.settings.sensitivity}: {det.sensitivity}</Txt>
+            <Slider
+              minimumValue={0}
+              maximumValue={100}
+              step={1}
+              value={det.sensitivity}
+              onSlidingComplete={(v: number) => setDet({ sensitivity: Math.round(v) })}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.line}
+              thumbTintColor={colors.accent}
+              style={{ height: 40 }}
+            />
+            <Txt v="small">{t.settings.sensitivityHint}</Txt>
+            <Button kind="secondary" label={testing ? t.settings.stopTest : t.settings.testMic} onPress={() => setTesting(!testing)} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
+            {testing && (
+              <View style={{ marginTop: space(3) }}>
+                {testMic.error ? (
+                  <Txt style={{ color: colors.danger }}>{testMic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable}</Txt>
+                ) : (
+                  <>
+                    <LevelMeter db={test.levelDb} thresholdDb={thresholdFromSensitivity(det.sensitivity)} />
+                    <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : colors.muted }}>{test.hearing ? t.session.playing : testVoice.speech && test.levelDb >= thresholdFromSensitivity(det.sensitivity) ? t.session.speech : t.session.listening}</Txt>
+                  </>
+                )}
+              </View>
+            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(5) }}>
+              <Txt style={{ flex: 1 }}>{t.settings.ignoreSpeech}</Txt>
+              <Switch
+                value={det.ignoreSpeech}
+                onValueChange={(ignoreSpeech) => setDet({ ignoreSpeech })}
+                trackColor={{ true: colors.accent, false: colors.line }}
+                thumbColor={colors.paper}
+                {...({ activeThumbColor: colors.paper } as object)}
+              />
+            </View>
+            <Txt v="small">{t.settings.ignoreSpeechHint}</Txt>
+            {testing && testVoice.status === 'loading' && <Txt v="small" style={{ color: colors.muted }}>{t.settings.voiceLoading}</Txt>}
+            {testVoice.status === 'error' && <Txt v="small" style={{ color: colors.danger }}>{t.settings.voiceError}</Txt>}
+          </>
+        ) : !midiSupported ? (
+          <Txt style={{ marginTop: space(4), color: colors.danger }}>{t.settings.midiUnsupported}</Txt>
+        ) : (
+          <>
+            <Button kind="secondary" label={testing ? t.settings.stopTest : t.settings.testMidi} onPress={() => setTesting(!testing)} style={{ marginTop: space(4), alignSelf: 'flex-start' }} />
+            {testing && (
+              <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : test.midiConnected ? colors.muted : colors.danger }}>
+                {!test.midiConnected ? t.settings.midiNoneHere
+                  : test.hearing ? `${t.session.playing} · ${test.midiDevices.map((d) => d.name).join(', ')}`
+                  : `${t.settings.midiWaiting} · ${test.midiDevices.map((d) => d.name).join(', ')}`}
+              </Txt>
+            )}
+            {bluetoothMidiSupported && (
+              <View style={{ marginTop: space(5) }}>
+                <Txt>{t.settings.bluetooth}</Txt>
+                {det.bluetooth.map((d) => (
+                  <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space(2) }}>
+                    <Txt style={{ flex: 1 }}>{d.name}</Txt>
+                    <Button kind="ghost" label={t.settings.forget} onPress={() => setDet({ bluetooth: det.bluetooth.filter((x) => x.id !== d.id) })} />
+                  </View>
+                ))}
+                <Button kind="secondary" label={scanning ? t.settings.searching : t.settings.searchBluetooth} disabled={scanning} onPress={scanBt} style={{ marginTop: space(2), alignSelf: 'flex-start' }} />
+                {found && found.length === 0 && <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.noneFound}</Txt>}
+                {btDenied && <Txt v="small" style={{ marginTop: space(2), color: colors.danger }}>{t.settings.bluetoothDenied}</Txt>}
+                {found && found.filter((f) => !det.bluetooth.some((d) => d.id === f.id)).map((f) => (
+                  <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space(2) }}>
+                    <Txt style={{ flex: 1 }}>{f.name}</Txt>
+                    <Button kind="secondary" label={t.settings.pair} onPress={() => { setDet({ bluetooth: [...det.bluetooth, f] }); setFound(null); }} />
+                  </View>
+                ))}
+                <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.bluetoothHint}</Txt>
+              </View>
+            )}
+          </>
+        )}
+
         <Txt style={{ marginTop: space(5) }}>{t.settings.grace}</Txt>
         <View style={{ marginTop: space(2) }}>
           <Stepper value={det.graceSec} min={2} max={30} onChange={(graceSec) => setDet({ graceSec })} format={(v) => `${v} s`} />
         </View>
         <Txt v="small" style={{ marginTop: space(1) }}>{t.settings.graceHint}</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(5) }}>
-          <Txt style={{ flex: 1 }}>{t.settings.midi}</Txt>
-          <Switch
-            value={det.midi && midiSupported}
-            disabled={!midiSupported}
-            onValueChange={(midi) => setDet({ midi })}
-            trackColor={{ true: colors.accent, false: colors.line }}
-            thumbColor={colors.paper}
-            {...({ activeThumbColor: colors.paper } as object)}
-          />
-        </View>
-        <Txt v="small">{t.settings.midiHint}</Txt>
       </Section>
 
       <Section title={t.settings.goal}>

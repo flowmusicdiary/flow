@@ -1,0 +1,8 @@
+{
+  "name": "flow-midi",
+  "version": "1.0.0",
+  "description": "MIDI por USB y Bluetooth en Android para Flow",
+  "main": "index.ts",
+  "private": true,
+  "license": "MIT"
+}

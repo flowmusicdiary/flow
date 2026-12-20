@@ -49,12 +49,14 @@ export function ActiveSession() {
   }, [setActive]);
 
   const listening = !!active && active.mode === 'auto' && !active.paused && stage === 'run';
-  const voice = useVoiceFilter(listening && settings.detection.ignoreSpeech);
+  const useAudio = settings.detection.source === 'audio';
+  const voice = useVoiceFilter(listening && useAudio && settings.detection.ignoreSpeech);
   const det = useDetector({
     speechRef: voice.speechRef,
     active: listening,
     thresholdDb: thresholdFromSensitivity(settings.detection.sensitivity),
-    midi: settings.detection.midi,
+    midi: !useAudio,
+    bluetoothIds: settings.detection.bluetooth.map((d) => d.id),
     onSound,
   });
 
@@ -63,8 +65,9 @@ export function ActiveSession() {
   const tuner = useTuner();
   const tunerOn = tool === 'tuner' && stage === 'run';
   // Un único micrófono para el detector y el afinador.
-  const mic = useMicSamples(listening || tunerOn, (samples, rate, at) => {
-    if (listening) {
+  // Con MIDI el micrófono no se usa (salvo para el afinador).
+  const mic = useMicSamples((listening && useAudio) || tunerOn, (samples, rate, at) => {
+    if (listening && useAudio) {
       voice.push(samples, rate);
       det.pushLevel(rmsDb(samples), at);
     }
@@ -129,7 +132,7 @@ export function ActiveSession() {
     : active.runningSince ? t.session.silence
     : t.session.listening;
   const other: LiveMode = isAuto ? 'counter' : 'auto';
-  const micProblem = isAuto && !active.paused && mic.error;
+  const micProblem = isAuto && !active.paused && useAudio && mic.error;
 
   return (
     <Screen scroll={false} edges={['top', 'bottom']}>
@@ -145,11 +148,16 @@ export function ActiveSession() {
         >
           {formatClock(sec)}
         </Txt>
-        {listening && !micProblem && (
+        {listening && !useAudio && (
+          <Txt v="small" style={{ marginTop: space(4), textAlign: 'center', color: det.midiConnected ? colors.muted : colors.danger, maxWidth: 320 }}>
+            {det.midiConnected ? `${t.session.midiShort}: ${det.midiDevices.map((d) => d.name).join(', ')}` : t.session.midiNone}
+          </Txt>
+        )}
+        {listening && useAudio && !micProblem && (
           <View style={{ alignItems: 'center', marginTop: space(4), width: '70%' }}>
             <LevelMeter db={det.levelDb} thresholdDb={thresholdFromSensitivity(settings.detection.sensitivity)} />
             <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>
-              {t.session.micLocal}{det.midiConnected > 0 ? ` · ${t.session.midiShort}` : ''}
+              {t.session.micLocal}
             </Txt>
           </View>
         )}

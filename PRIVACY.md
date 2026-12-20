@@ -22,7 +22,7 @@ El recordatorio diario es una notificación local programada en tu propio móvil
 
 ### Micrófono y MIDI
 
-El modo Automático usa el micrófono solo mientras hay una sesión automática en marcha (o mientras pruebas el micrófono en Ajustes), para medir el volumen y saber si estás tocando, y para la afinación si abres el afinador. Si tienes activado «Ignorar la voz hablada», un modelo de inteligencia artificial (YAMNet, de código abierto) analiza dentro del dispositivo el último segundo de sonido para distinguir la voz de la música; el modelo viene incluido en Flow y no consulta ningún servidor. Cada fragmento de sonido se mide en el dispositivo al momento y se descarta: no se graba, no se guarda en ningún archivo y nunca se envía. Si conectas un piano digital por MIDI, Flow solo detecta que hay notas, no cuáles.
+El modo Automático usa el micrófono solo mientras hay una sesión automática en marcha (o mientras pruebas el micrófono en Ajustes), para medir el volumen y saber si estás tocando, y para la afinación si abres el afinador. Si tienes activado «Ignorar la voz hablada», un modelo de inteligencia artificial (YAMNet, de código abierto) analiza dentro del dispositivo el último segundo de sonido para distinguir la voz de la música; el modelo viene incluido en Flow y no consulta ningún servidor. Cada fragmento de sonido se mide en el dispositivo al momento y se descarta: no se graba, no se guarda en ningún archivo y nunca se envía. Si conectas un piano digital por MIDI, Flow solo detecta que hay notas, no cuáles. Con un instrumento MIDI, Flow no usa el micrófono. El permiso de Bluetooth solo sirve para encontrar y conectar tu instrumento MIDI.
 
 ### Copia en la nube (próximamente)
 
@@ -58,7 +58,7 @@ The daily reminder is a local notification scheduled on your own phone. It does 
 
 ### Microphone and MIDI
 
-Automatic mode uses the microphone only while an automatic session is running (or while you test the microphone in Settings), to measure the volume and tell whether you are playing, and to measure pitch if you open the tuner. If "Ignore speech" is on, an artificial intelligence model (YAMNet, open source) analyses the last second of sound on the device to tell speech from music; the model ships with Flow and does not contact any server. Each piece of sound is measured on the device in real time and thrown away: it is not recorded, not saved to any file and never sent. If you connect a digital piano via MIDI, Flow only detects that notes are being played, not which ones.
+Automatic mode uses the microphone only while an automatic session is running (or while you test the microphone in Settings), to measure the volume and tell whether you are playing, and to measure pitch if you open the tuner. If "Ignore speech" is on, an artificial intelligence model (YAMNet, open source) analyses the last second of sound on the device to tell speech from music; the model ships with Flow and does not contact any server. Each piece of sound is measured on the device in real time and thrown away: it is not recorded, not saved to any file and never sent. If you connect a digital piano via MIDI, Flow only detects that notes are being played, not which ones. With a MIDI instrument, Flow does not use the microphone. Bluetooth permission is only used to find and connect your MIDI instrument.
 
 ### Cloud backup (coming soon)
 
