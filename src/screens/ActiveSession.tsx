@@ -8,6 +8,7 @@ import { TunerPanel } from '../components/Tuner';
 import { Button, Card, Chip, Confirm, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useMicSamples } from '../detection/useMicSamples';
+import { useVoiceFilter } from '../detection/useVoiceFilter';
 import { useTuner } from '../tools/useTuner';
 import { useDetector } from '../detection/useDetector';
 import { elapsedMs, useStore } from '../store';
@@ -48,7 +49,9 @@ export function ActiveSession() {
   }, [setActive]);
 
   const listening = !!active && active.mode === 'auto' && !active.paused && stage === 'run';
+  const voice = useVoiceFilter(listening && settings.detection.ignoreSpeech);
   const det = useDetector({
+    speechRef: voice.speechRef,
     active: listening,
     thresholdDb: thresholdFromSensitivity(settings.detection.sensitivity),
     midi: settings.detection.midi,
@@ -61,7 +64,10 @@ export function ActiveSession() {
   const tunerOn = tool === 'tuner' && stage === 'run';
   // Un único micrófono para el detector y el afinador.
   const mic = useMicSamples(listening || tunerOn, (samples, rate, at) => {
-    if (listening) det.pushLevel(rmsDb(samples), at);
+    if (listening) {
+      voice.push(samples, rate);
+      det.pushLevel(rmsDb(samples), at);
+    }
     if (tunerOn) tuner.push(samples, rate);
   });
 
@@ -119,6 +125,7 @@ export function ActiveSession() {
   const status = active.paused ? t.session.paused
     : !isAuto ? t.session.running
     : det.hearing ? t.session.playing
+    : voice.speech && det.levelDb >= thresholdFromSensitivity(settings.detection.sensitivity) ? t.session.speech
     : active.runningSince ? t.session.silence
     : t.session.listening;
   const other: LiveMode = isAuto ? 'counter' : 'auto';

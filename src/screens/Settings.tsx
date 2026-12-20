@@ -9,6 +9,7 @@ import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { useMicSamples } from '../detection/useMicSamples';
+import { useVoiceFilter } from '../detection/useVoiceFilter';
 import { midiSupported } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
@@ -84,8 +85,12 @@ export function Settings({ section }: { section?: SettingsSection }) {
   const det = settings.detection;
   const setDet = (patch: Partial<typeof det>) => updateSettings({ detection: { ...det, ...patch } });
   const [testing, setTesting] = useState(false);
-  const test = useDetector({ active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.midi, onSound: () => {} });
-  const testMic = useMicSamples(testing, (samples, _rate, at) => test.pushLevel(rmsDb(samples), at));
+  const testVoice = useVoiceFilter(testing && det.ignoreSpeech);
+  const test = useDetector({ active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.midi, onSound: () => {}, speechRef: testVoice.speechRef });
+  const testMic = useMicSamples(testing, (samples, rate, at) => {
+    testVoice.push(samples, rate);
+    test.pushLevel(rmsDb(samples), at);
+  });
 
   const goal = settings.goal;
   const setGoalPeriod = (period: 'day' | 'week' | null) =>
@@ -173,11 +178,24 @@ export function Settings({ section }: { section?: SettingsSection }) {
             ) : (
               <>
                 <LevelMeter db={test.levelDb} thresholdDb={thresholdFromSensitivity(det.sensitivity)} />
-                <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : colors.muted }}>{test.hearing ? t.session.playing : t.session.listening}</Txt>
+                <Txt v="small" style={{ marginTop: space(2), color: test.hearing ? colors.accent : colors.muted }}>{test.hearing ? t.session.playing : testVoice.speech && test.levelDb >= thresholdFromSensitivity(det.sensitivity) ? t.session.speech : t.session.listening}</Txt>
               </>
             )}
           </View>
         )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(5) }}>
+          <Txt style={{ flex: 1 }}>{t.settings.ignoreSpeech}</Txt>
+          <Switch
+            value={det.ignoreSpeech}
+            onValueChange={(ignoreSpeech) => setDet({ ignoreSpeech })}
+            trackColor={{ true: colors.accent, false: colors.line }}
+            thumbColor={colors.paper}
+            {...({ activeThumbColor: colors.paper } as object)}
+          />
+        </View>
+        <Txt v="small">{t.settings.ignoreSpeechHint}</Txt>
+        {testing && testVoice.status === 'loading' && <Txt v="small" style={{ color: colors.muted }}>{t.settings.voiceLoading}</Txt>}
+        {testVoice.status === 'error' && <Txt v="small" style={{ color: colors.danger }}>{t.settings.voiceError}</Txt>}
         <Txt style={{ marginTop: space(5) }}>{t.settings.grace}</Txt>
         <View style={{ marginTop: space(2) }}>
           <Stepper value={det.graceSec} min={2} max={30} onChange={(graceSec) => setDet({ graceSec })} format={(v) => `${v} s`} />

@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Copiados por scripts/copy-voice-assets.js
+public/voice/

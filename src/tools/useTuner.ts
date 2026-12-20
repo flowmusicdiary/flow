@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { detectPitch } from './pitch';
 
-const WINDOW_SEC = 0.1;
+const WINDOW_SEC = 0.2;
 
 /** Recibe muestras del micrófono y devuelve la frecuencia detectada, suavizada. */
 export function useTuner() {
@@ -9,6 +9,7 @@ export function useTuner() {
   const recent = useRef<number[]>([]);
   const [freq, setFreq] = useState<number | null>(null);
   const lastUi = useRef(0);
+  const lastRun = useRef(0);
 
   const analyse = useCallback((win: Float32Array, sampleRate: number) => {
     const f = detectPitch(win, sampleRate);
@@ -25,30 +26,19 @@ export function useTuner() {
     }
   }, []);
 
-  const push = useCallback((input: Float32Array, inputRate: number) => {
-    // Por encima de 30 kHz se reduce a la mitad: misma precisión, la mitad de cálculo.
-    let samples = input;
-    let sampleRate = inputRate;
-    if (inputRate > 30000) {
-      samples = new Float32Array(Math.floor(input.length / 2));
-      for (let i = 0; i < samples.length; i++) samples[i] = (input[2 * i] + input[2 * i + 1]) / 2;
-      sampleRate = inputRate / 2;
-    }
-    // La versión web entrega ventanas completas (y solapadas): se analizan tal cual.
-    if (samples.length >= 2048) {
-      analyse(samples, sampleRate);
-      return;
-    }
-    const need = Math.floor(sampleRate * WINDOW_SEC);
-    const merged = new Float32Array(acc.current.length + samples.length);
-    merged.set(acc.current);
-    merged.set(samples, acc.current.length);
-    if (merged.length < need) {
-      acc.current = merged;
-      return;
-    }
-    acc.current = new Float32Array(0);
-    analyse(merged.subarray(merged.length - need), sampleRate);
+  const push = useCallback((samples: Float32Array, sampleRate: number) => {
+    // Se guarda una ventana móvil de 0,2 s
+    // (las notas más graves del piano necesitan varios periodos de 36 ms).
+    const keep = Math.floor(sampleRate * WINDOW_SEC);
+    const merged = new Float32Array(Math.min(keep, acc.current.length + samples.length));
+    const old = acc.current.subarray(Math.max(0, acc.current.length - (merged.length - samples.length)));
+    merged.set(old);
+    merged.set(samples.subarray(Math.max(0, samples.length - merged.length)), old.length);
+    acc.current = merged;
+    const now = Date.now();
+    if (merged.length < keep || now - lastRun.current < 90) return;
+    lastRun.current = now;
+    analyse(merged, sampleRate);
   }, [analyse]);
 
   return { freq, push };

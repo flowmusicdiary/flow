@@ -10,8 +10,10 @@ const MIDI_HOLD_MS = 1500; // una nota MIDI cuenta como sonido durante este tiem
  * que estás tocando. Un ruido aislado (un golpe, una puerta) no basta: hace falta sonido
  * sostenido durante la mayor parte de la ventana.
  */
-export function useDetector({ active, thresholdDb, midi, onSound }: {
+export function useDetector({ active, thresholdDb, midi, onSound, speechRef }: {
   active: boolean; thresholdDb: number; midi: boolean;
+  /** Si el filtro de voz dice que ahora solo se oye voz hablada, ese sonido no cuenta. */
+  speechRef?: { current: boolean };
   /** at: ahora; since: primer instante de sonido de la ventana (para no perder el arranque). */
   onSound: (at: number, since: number) => void;
 }) {
@@ -24,11 +26,13 @@ export function useDetector({ active, thresholdDb, midi, onSound }: {
   cb.current = onSound;
   const thr = useRef(thresholdDb);
   thr.current = thresholdDb;
+  const speech = useRef(speechRef);
+  speech.current = speechRef;
 
   const evaluate = useCallback((at: number, db: number | null) => {
     if (db !== null) {
       const arr = recent.current;
-      arr.push({ at, on: db >= thr.current });
+      arr.push({ at, on: db >= thr.current && !speech.current?.current });
       while (arr.length && arr[0].at < at - WINDOW_MS) arr.shift();
     }
     const arr = recent.current;

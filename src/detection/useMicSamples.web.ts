@@ -15,7 +15,7 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
     let stopped = false;
     let ctx: AudioContext | null = null;
     let media: MediaStream | null = null;
-    let timer: ReturnType<typeof setInterval> | null = null;
+    let node: ScriptProcessorNode | null = null;
     (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) { setError('unavailable'); return; }
@@ -23,14 +23,17 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
         if (stopped) { media.getTracks().forEach((t) => t.stop()); return; }
         ctx = new AudioContext();
         const src = ctx.createMediaStreamSource(media);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 4096;
-        src.connect(analyser);
-        const buf = new Float32Array(analyser.fftSize);
-        timer = setInterval(() => {
-          analyser.getFloatTimeDomainData(buf);
-          cb.current(buf, ctx!.sampleRate, Date.now());
-        }, 100);
+        // Bloques de audio seguidos, sin huecos (unos 85 ms cada uno a 48 kHz).
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        const mute = ctx.createGain();
+        mute.gain.value = 0; // no se oye nada: solo hace falta para que el navegador procese
+        src.connect(proc);
+        proc.connect(mute);
+        mute.connect(ctx.destination);
+        proc.onaudioprocess = (e) => {
+          cb.current(new Float32Array(e.inputBuffer.getChannelData(0)), ctx!.sampleRate, Date.now());
+        };
+        node = proc;
         setError(null);
       } catch (e) {
         const name = (e as { name?: string })?.name;
@@ -39,7 +42,7 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
     })();
     return () => {
       stopped = true;
-      if (timer) clearInterval(timer);
+      if (node) node.onaudioprocess = null;
       media?.getTracks().forEach((t) => t.stop());
       ctx?.close().catch(() => {});
     };

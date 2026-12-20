@@ -35,7 +35,7 @@ export interface Settings {
   /** Modo con el que empieza la próxima sesión. */
   defaultMode: LiveMode;
   /** Ajustes del modo Automático. */
-  detection: { sensitivity: number; graceSec: number; midi: boolean };
+  detection: { sensitivity: number; graceSec: number; midi: boolean; ignoreSpeech: boolean };
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
   /** Último tempo y compás del metrónomo, y La de referencia del afinador. */

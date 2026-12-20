@@ -24,7 +24,7 @@ const defaultSettings = (): Settings => ({
   goal: null,
   reminder: { enabled: false, hour: 19, minute: 0 },
   defaultMode: 'counter',
-  detection: { sensitivity: 50, graceSec: 4, midi: true },
+  detection: { sensitivity: 50, graceSec: 4, midi: true, ignoreSpeech: true },
   micNoticeSeen: false,
   tools: { bpm: 80, beats: 4, a4: 440 },
 });
@@ -63,7 +63,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.getItem(KEYS.sessions),
           AsyncStorage.getItem(KEYS.active),
         ]);
-        if (s) setSettings({ ...defaultSettings(), ...JSON.parse(s) });
+        if (s) {
+          const saved = JSON.parse(s);
+          const d = defaultSettings();
+          // Los ajustes nuevos toman su valor por defecto si el guardado no los tiene.
+          setSettings({ ...d, ...saved, detection: { ...d.detection, ...saved.detection }, tools: { ...d.tools, ...saved.tools } });
+        }
         if (ss) setSessions(JSON.parse(ss));
         if (a) setActiveState(normalizeActive(JSON.parse(a)));
       } catch (e) {
