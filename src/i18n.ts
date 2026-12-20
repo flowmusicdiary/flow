@@ -115,6 +115,12 @@ const es = {
   },
   settings: {
     title: 'Ajustes',
+    groups: {
+      general: { title: 'General', desc: 'Idioma, apariencia e instrumentos' },
+      practice: { title: 'Práctica', desc: 'Modo Automático, objetivo y concentración' },
+      data: { title: 'Datos y privacidad', desc: 'Exportar, importar y política de privacidad' },
+      help: { title: 'Ayuda', desc: 'Contacto, donaciones y Sobre Flow' },
+    },
     language: 'Idioma',
     appearance: 'Apariencia',
     themeSystem: 'Sistema',
@@ -173,7 +179,7 @@ const es = {
     abstract:
       'Flow es una aplicación gratuita, sin ánimo de lucro y de código abierto para registrar la práctica musical. ' +
       'Nace de una necesidad sencilla: saber cuánto y cómo practicas sin distracciones, cuentas obligatorias ni publicidad. ' +
-      'Registra cada sesión con un cronómetro, añade a mano las que olvidaste y revisa tu constancia en un calendario. ' +
+      'Registra cada sesión con un cronómetro o deja que Flow detecte por sí solo cuándo estás tocando, añade a mano las que olvidaste y revisa tu constancia en un calendario. ' +
       'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo. ' +
       'Flow está diseñada por Héctor de Miguel.',
     openSource: 'Código abierto · Licencia MIT',
@@ -294,6 +300,12 @@ const en: Dict = {
   },
   settings: {
     title: 'Settings',
+    groups: {
+      general: { title: 'General', desc: 'Language, appearance and instruments' },
+      practice: { title: 'Practice', desc: 'Automatic mode, goal and focus' },
+      data: { title: 'Data and privacy', desc: 'Export, import and privacy policy' },
+      help: { title: 'Help', desc: 'Contact, donations and About Flow' },
+    },
     language: 'Language',
     appearance: 'Appearance',
     themeSystem: 'System',
@@ -352,7 +364,7 @@ const en: Dict = {
     abstract:
       'Flow is a free, non-profit, open-source app for logging music practice. ' +
       'It comes from a simple need: knowing how much and how you practise, without distractions, mandatory accounts or ads. ' +
-      'Log each session with a timer, add the ones you forgot by hand and review your consistency on a calendar. ' +
+      'Log each session with a timer or let Flow detect on its own when you are playing, add the ones you forgot by hand and review your consistency on a calendar. ' +
       'Your data stays on your device. The code is public so anyone can check it and improve it. ' +
       'Flow is designed by Héctor de Miguel.',
     openSource: 'Open source · MIT License',

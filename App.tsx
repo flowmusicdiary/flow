@@ -76,7 +76,7 @@ function Main() {
   if (top) {
     const screen = (() => {
       switch (top.name) {
-        case 'settings': return <Settings />;
+        case 'settings': return <Settings section={top.section} />;
         case 'about': return <About />;
         case 'privacy': return <Privacy />;
         case 'session': return <SessionDetail id={top.id} />;

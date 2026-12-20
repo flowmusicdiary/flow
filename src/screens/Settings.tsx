@@ -20,7 +20,11 @@ export const CONTACT_EMAIL = '';
 /** Enlace de donaciones (p. ej. Buy Me a Coffee). Mientras esté vacío, se muestra «próximamente». */
 export const DONATE_URL = '';
 
-export function Settings() {
+export type SettingsSection = 'general' | 'practice' | 'data' | 'help';
+const GROUPS: SettingsSection[] = ['general', 'practice', 'data', 'help'];
+
+/** Ajustes: un índice con cuatro apartados; cada uno se abre en su propia pantalla y se cierra con «Atrás». */
+export function Settings({ section }: { section?: SettingsSection }) {
   const { t, settings, sessions, updateSettings, importSessions, instr } = useStore();
   const { back, push } = useNav();
   const [adding, setAdding] = useState(false);
@@ -87,7 +91,9 @@ export function Settings() {
   const available = INSTRUMENT_KEYS.filter((k) => !settings.instruments.includes(k));
 
   return (
-    <Screen onBack={back} title={t.settings.title}>
+    <Screen onBack={back} title={section ? t.settings.groups[section].title : t.settings.title}>
+      {section === 'general' && (
+        <>
       <Section title={t.settings.language}>
         <View style={{ flexDirection: 'row', gap: space(2) }}>
           <Chip label="Español" selected={settings.language === 'es'} onPress={() => updateSettings({ language: 'es' })} />
@@ -138,6 +144,10 @@ export function Settings() {
         )}
       </Section>
 
+        </>
+      )}
+      {section === 'practice' && (
+        <>
       <Section title={t.settings.auto}>
         <Txt>{t.settings.sensitivity}: {det.sensitivity}</Txt>
         <Slider
@@ -238,6 +248,10 @@ export function Settings() {
         {!!reminderMsg && <Txt v="small" style={{ marginTop: space(2), color: colors.danger }}>{reminderMsg}</Txt>}
       </Section>
 
+        </>
+      )}
+      {section === 'data' && (
+        <>
       <Section title={t.settings.data}>
         <Txt v="muted">{t.settings.privacy}</Txt>
         <Button kind="secondary" label={t.settings.export} onPress={exportData} style={{ marginTop: space(3) }} />
@@ -251,6 +265,10 @@ export function Settings() {
         </Pressable>
       </Section>
 
+        </>
+      )}
+      {section === 'help' && (
+        <>
       <Section title={t.settings.help}>
         <Txt v="muted">{t.settings.helpBody}</Txt>
         {CONTACT_EMAIL ? (
@@ -281,6 +299,26 @@ export function Settings() {
           <Txt v="muted" style={{ textDecorationLine: 'underline' }}>{t.settings.about}</Txt>
         </Pressable>
       </View>
+        </>
+      )}
+      {!section && (
+        <View style={{ marginTop: space(4) }}>
+          {GROUPS.map((g) => (
+            <Pressable
+              key={g}
+              onPress={() => push({ name: 'settings', section: g })}
+              accessibilityRole="button"
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingVertical: space(4), borderBottomWidth: 1, borderBottomColor: colors.line, gap: space(3) }, pressed && { opacity: 0.6 }]}
+            >
+              <View style={{ flex: 1 }}>
+                <Txt v="h2">{t.settings.groups[g].title}</Txt>
+                <Txt v="small">{t.settings.groups[g].desc}</Txt>
+              </View>
+              <Txt v="h2" style={{ color: colors.muted }}>›</Txt>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </Screen>
   );
 }

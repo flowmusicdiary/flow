@@ -3,7 +3,7 @@ import { BackHandler } from 'react-native';
 
 export type Tab = 'practice' | 'history' | 'progress';
 export type Route =
-  | { name: 'settings' }
+  | { name: 'settings'; section?: 'general' | 'practice' | 'data' | 'help' }
   | { name: 'about' }
   | { name: 'privacy' }
   | { name: 'session'; id: string }
