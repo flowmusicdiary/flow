@@ -1,9 +1,13 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Screen } from '../components/Screen';
-import { Button, Confirm, Txt } from '../components/ui';
-import { thresholdFromSensitivity } from '../detection/levels';
+import { MetronomePanel } from '../components/Metronome';
+import { TunerPanel } from '../components/Tuner';
+import { Button, Card, Chip, Confirm, Txt } from '../components/ui';
+import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
+import { useMicSamples } from '../detection/useMicSamples';
+import { useTuner } from '../tools/useTuner';
 import { useDetector } from '../detection/useDetector';
 import { elapsedMs, useStore } from '../store';
 import { colors, fonts, space } from '../theme';
@@ -47,6 +51,16 @@ export function ActiveSession() {
     thresholdDb: thresholdFromSensitivity(settings.detection.sensitivity),
     midi: settings.detection.midi,
     onSound,
+  });
+
+  // Herramientas: solo una abierta a la vez, para no llenar la pantalla.
+  const [tool, setTool] = useState<'metronome' | 'tuner' | null>(null);
+  const tuner = useTuner();
+  const tunerOn = tool === 'tuner' && stage === 'run';
+  // Un único micrófono para el detector y el afinador.
+  const mic = useMicSamples(listening || tunerOn, (samples, rate, at) => {
+    if (listening) det.pushLevel(rmsDb(samples), at);
+    if (tunerOn) tuner.push(samples, rate);
   });
 
   useEffect(() => {
@@ -105,11 +119,11 @@ export function ActiveSession() {
     : active.runningSince ? t.session.silence
     : t.session.listening;
   const other: LiveMode = isAuto ? 'counter' : 'auto';
-  const micProblem = isAuto && !active.paused && det.micError;
+  const micProblem = isAuto && !active.paused && mic.error;
 
   return (
     <Screen scroll={false} edges={['top', 'bottom']}>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: space(4) }}>
         <Txt v="label">{t.modes[active.mode]} · {instr(active.instrument)}</Txt>
         <Txt v="h2" style={{ marginTop: space(2), color: counting ? colors.accent : colors.muted }}>{status}</Txt>
         <Txt
@@ -128,11 +142,27 @@ export function ActiveSession() {
         )}
         {micProblem && (
           <Txt style={{ marginTop: space(4), textAlign: 'center', color: colors.danger }}>
-            {det.micError === 'denied' ? t.session.micDenied : t.session.micUnavailable}
+            {mic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable}
           </Txt>
         )}
-        {!listening && <Txt v="small" style={{ marginTop: space(6) }}>{t.session.tools}</Txt>}
-      </View>
+        <View style={{ flexDirection: 'row', gap: space(2), marginTop: space(6) }}>
+          <Chip label={t.session.metronome} selected={tool === 'metronome'} onPress={() => setTool(tool === 'metronome' ? null : 'metronome')} />
+          <Chip label={t.session.tuner} selected={tool === 'tuner'} onPress={() => setTool(tool === 'tuner' ? null : 'tuner')} />
+        </View>
+        {/* Al cerrar el panel, el metrónomo se detiene. */}
+        {tool && (
+          <Card style={{ marginTop: space(3), alignSelf: 'stretch' }}>
+            {tool === 'metronome' ? (
+              <>
+                <MetronomePanel />
+                {isAuto && <Txt v="small" style={{ marginTop: space(2) }}>{t.session.metronomeAutoNote}</Txt>}
+              </>
+            ) : (
+              <TunerPanel freq={tuner.freq} error={mic.error ? (mic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable) : null} />
+            )}
+          </Card>
+        )}
+      </ScrollView>
       {stage === 'discard' ? (
         <Confirm text={t.session.discardConfirm} yes={t.session.discard} no={t.cancel} onYes={() => setActive(null)} onNo={() => setStage('run')} />
       ) : (

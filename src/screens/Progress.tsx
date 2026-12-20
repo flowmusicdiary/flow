@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
+import { ScoreTrend, TimeList, WeeklyBars, YearHeatmap } from '../components/Charts';
 import { Card, ProgressBar, Section, Txt } from '../components/ui';
 import { goalHits, goalProgress } from '../goals';
 import { useStore } from '../store';
@@ -8,7 +9,7 @@ import { colors, space } from '../theme';
 import { addDays, dayKey, formatDuration, startOfDay, startOfWeek } from '../time';
 
 export function Progress() {
-  const { t, settings, sessions, instr } = useStore();
+  const { t, settings, sessions, instr, tagName } = useStore();
 
   const stats = useMemo(() => {
     const today = startOfDay(new Date());
@@ -41,14 +42,24 @@ export function Progress() {
     });
 
     const byInstr = new Map<string, number>();
-    for (const s of sessions) byInstr.set(s.instrument, (byInstr.get(s.instrument) ?? 0) + s.durationSec);
+    const byPiece = new Map<string, number>();
+    const byTag = new Map<string, number>();
+    for (const s of sessions) {
+      byInstr.set(s.instrument, (byInstr.get(s.instrument) ?? 0) + s.durationSec);
+      // Con varias piezas, el tiempo se reparte a partes iguales entre ellas.
+      for (const p of s.pieces ?? []) byPiece.set(p, (byPiece.get(p) ?? 0) + s.durationSec / s.pieces!.length);
+      for (const g of s.tags ?? []) byTag.set(g, (byTag.get(g) ?? 0) + s.durationSec);
+    }
+    const byTime = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
 
     return {
       streak, best, avg, last7,
       week: sum(startOfWeek(today)),
       month: sum(new Date(today.getFullYear(), today.getMonth(), 1)),
       all: sessions.reduce((a, s) => a + s.durationSec, 0),
-      byInstr: [...byInstr.entries()].sort((a, b) => b[1] - a[1]),
+      byInstr: byTime(byInstr),
+      byPiece: byTime(byPiece).slice(0, 15),
+      byTag: byTime(byTag),
     };
   }, [sessions]);
 
@@ -94,14 +105,32 @@ export function Progress() {
         </View>
       </Section>
 
+      <Section title={t.progress.weekly}>
+        <WeeklyBars sessions={sessions} />
+      </Section>
+
+      <Section title={t.progress.scoreTrend}>
+        <ScoreTrend sessions={sessions} emptyText={t.progress.noScores} />
+      </Section>
+
+      <Section title={t.progress.heatmap}>
+        <YearHeatmap sessions={sessions} less={t.progress.less} more={t.progress.more} />
+      </Section>
+
       {stats.byInstr.length > 0 && (
         <Section title={t.progress.byInstrument}>
-          {stats.byInstr.map(([k, sec]) => (
-            <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space(2), borderBottomWidth: 1, borderBottomColor: colors.line }}>
-              <Txt>{instr(k)}</Txt>
-              <Txt>{formatDuration(sec)}</Txt>
-            </View>
-          ))}
+          <TimeList rows={stats.byInstr.map(([k, v]) => [instr(k), v] as [string, number])} />
+        </Section>
+      )}
+      {stats.byPiece.length > 0 && (
+        <Section title={t.progress.byPiece}>
+          <TimeList rows={stats.byPiece} />
+          <Txt v="small" style={{ marginTop: space(2) }}>{t.progress.byPieceHint}</Txt>
+        </Section>
+      )}
+      {stats.byTag.length > 0 && (
+        <Section title={t.progress.byTag}>
+          <TimeList rows={stats.byTag.map(([k, v]) => [tagName(k), v] as [string, number])} />
         </Section>
       )}
     </Screen>

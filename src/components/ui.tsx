@@ -193,3 +193,35 @@ export function ProgressBar({ ratio }: { ratio: number }) {
     </View>
   );
 }
+
+/**
+ * Selección múltiple con chips y un campo para añadir opciones nuevas.
+ * Sirve para piezas y etiquetas.
+ */
+export function ChipPicker({ options, selected, onChange, label, placeholder, addLabel }: {
+  options: string[]; selected: string[]; onChange: (v: string[]) => void;
+  label: (k: string) => string; placeholder: string; addLabel: string;
+}) {
+  const [text, setText] = React.useState('');
+  const all = [...selected.filter((x) => !options.includes(x)), ...options];
+  const toggle = (k: string) => onChange(selected.includes(k) ? selected.filter((x) => x !== k) : [...selected, k]);
+  const add = () => {
+    const v = text.trim();
+    if (!v) return;
+    if (!selected.includes(v)) onChange([...selected, v]);
+    setText('');
+  };
+  return (
+    <View>
+      {all.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginBottom: space(2) }}>
+          {all.map((k) => <Chip key={k} label={label(k)} selected={selected.includes(k)} onPress={() => toggle(k)} />)}
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', gap: space(2) }}>
+        <Field value={text} onChangeText={setText} placeholder={placeholder} style={{ flex: 1 }} maxLength={80} onSubmitEditing={add} returnKeyType="done" />
+        <Button kind="secondary" label={addLabel} onPress={add} disabled={!text.trim()} />
+      </View>
+    </View>
+  );
+}

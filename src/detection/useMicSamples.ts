@@ -1,21 +1,21 @@
 import { requestRecordingPermissionsAsync, setAudioModeAsync, useAudioStream } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
-import { LevelListener, rmsDb } from './levels';
+import { SamplesListener } from './levels';
 
 /**
- * Escucha el micrófono y entrega el volumen de cada bloque de audio.
+ * Escucha el micrófono y entrega cada bloque de audio (para medir el volumen o la afinación).
  * El audio llega como números en memoria, se mide y se descarta: no se graba ni se envía.
  */
-export function useMicLevel(active: boolean, onLevel: LevelListener) {
-  const cb = useRef(onLevel);
-  cb.current = onLevel;
+export function useMicSamples(active: boolean, onSamples: SamplesListener) {
+  const cb = useRef(onSamples);
+  cb.current = onSamples;
   const [error, setError] = useState<'denied' | 'unavailable' | null>(null);
 
   const { stream } = useAudioStream({
-    sampleRate: 16000,
+    sampleRate: 22050,
     channels: 1,
     encoding: 'float32',
-    onBuffer: (b) => cb.current(rmsDb(new Float32Array(b.data)), Date.now()),
+    onBuffer: (b) => cb.current(new Float32Array(b.data), b.sampleRate, Date.now()),
   });
 
   useEffect(() => {

@@ -14,6 +14,10 @@ export interface Session {
   notes?: string;
   /** Puntuación opcional de 0 a 20. */
   score?: number;
+  /** Obras trabajadas (opcional). */
+  pieces?: string[];
+  /** Etiquetas: claves predefinidas (technique, scales…) o texto libre. */
+  tags?: string[];
   createdAt: string;
 }
 
@@ -34,6 +38,8 @@ export interface Settings {
   detection: { sensitivity: number; graceSec: number; midi: boolean };
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
+  /** Último tempo y compás del metrónomo, y La de referencia del afinador. */
+  tools: { bpm: number; beats: number; a4: number };
 }
 
 export type LiveMode = 'counter' | 'auto';

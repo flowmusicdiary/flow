@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react';
-import { useMicLevel } from './useMicLevel';
 import { useMidi } from './useMidi';
 
 const WINDOW_MS = 1500; // ventana para decidir si "estás tocando"
@@ -7,7 +6,7 @@ const MIN_ACTIVE = 0.5; // al menos la mitad de la ventana con sonido por encima
 const MIDI_HOLD_MS = 1500; // una nota MIDI cuenta como sonido durante este tiempo
 
 /**
- * Detector de práctica. Combina micrófono y MIDI y llama a onSound(at) mientras detecta
+ * Detector de práctica. Recibe el volumen del micrófono (pushLevel) y las notas MIDI, y llama a onSound(at) mientras detecta
  * que estás tocando. Un ruido aislado (un golpe, una puerta) no basta: hace falta sonido
  * sostenido durante la mayor parte de la ventana.
  */
@@ -49,8 +48,8 @@ export function useDetector({ active, thresholdDb, midi, onSound }: {
     }
   }, []);
 
-  const mic = useMicLevel(active, (db, at) => evaluate(at, db));
   const { connected } = useMidi(active && midi, (at) => { lastMidi.current = at; evaluate(at, null); });
+  const pushLevel = useCallback((db: number, at: number) => evaluate(at, db), [evaluate]);
 
-  return { levelDb, hearing, micError: mic.error, midiConnected: connected };
+  return { levelDb, hearing, pushLevel, midiConnected: connected };
 }

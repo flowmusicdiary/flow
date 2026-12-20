@@ -44,7 +44,7 @@ export function ManualEntry({ editId }: { editId?: string }) {
 }
 
 export function SessionDetail({ id }: { id: string }) {
-  const { t, settings, sessions, deleteSession, instr } = useStore();
+  const { t, settings, sessions, deleteSession, instr, tagName } = useStore();
   const { back, push } = useNav();
   const [confirm, setConfirm] = useState(false);
   const s = sessions.find((x) => x.id === id);
@@ -71,6 +71,8 @@ export function SessionDetail({ id }: { id: string }) {
         )}
       </View>
       <Section title={t.practice.instrument}><Txt>{instr(s.instrument)}</Txt></Section>
+      {s.pieces?.length ? <Section title={t.form.pieces}>{s.pieces.map((p) => <Txt key={p}>· {p}</Txt>)}</Section> : null}
+      {s.tags?.length ? <Section title={t.form.tags}><Txt>{s.tags.map(tagName).join(' · ')}</Txt></Section> : null}
       {s.notes ? <Section title={t.form.notes}><Txt>{s.notes}</Txt></Section> : null}
 
       <View style={{ marginTop: space(10), gap: space(3) }}>

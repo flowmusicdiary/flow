@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Screen } from '../components/Screen';
-import { Button, Field, ModeTag, ScoreField, Section, Stepper, Txt } from '../components/ui';
+import { Button, ChipPicker, Field, ModeTag, ScoreField, Section, Stepper, Txt } from '../components/ui';
+import { TAG_KEYS } from '../i18n';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
 import { addDays, formatDate, formatDuration, pad, startOfDay } from '../time';
 import { Mode, Session } from '../types';
 
-type Draft = Pick<Session, 'title' | 'notes' | 'score' | 'startedAt' | 'durationSec' | 'instrument'>;
+type Draft = Pick<Session, 'title' | 'notes' | 'score' | 'startedAt' | 'durationSec' | 'instrument' | 'pieces' | 'tags'>;
 
 /**
  * Formulario único para guardar, añadir a mano o editar una sesión.
@@ -16,7 +17,7 @@ type Draft = Pick<Session, 'title' | 'notes' | 'score' | 'startedAt' | 'duration
 export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }: {
   mode: Mode; heading: string; initial: Draft; onSave: (d: Draft) => void; onCancel: () => void; extra?: React.ReactNode;
 }) {
-  const { t, settings, instr } = useStore();
+  const { t, settings, sessions, instr, tagName } = useStore();
   const editableTime = mode === 'manual';
   const start = new Date(initial.startedAt);
 
@@ -24,6 +25,11 @@ export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }:
   const [notes, setNotes] = useState(initial.notes ?? '');
   const [score, setScore] = useState<number | undefined>(initial.score);
   const [instrument, setInstrument] = useState(initial.instrument);
+  const [pieces, setPieces] = useState<string[]>(initial.pieces ?? []);
+  const [tags, setTags] = useState<string[]>(initial.tags ?? []);
+  // Piezas ya usadas, de la más reciente a la más antigua (las sesiones están ordenadas por fecha).
+  const knownPieces = [...new Set(sessions.flatMap((x) => x.pieces ?? []))].slice(0, 12);
+  const knownTags = [...TAG_KEYS, ...new Set(sessions.flatMap((x) => x.tags ?? []).filter((k) => !(TAG_KEYS as readonly string[]).includes(k)))];
   const [day, setDay] = useState(startOfDay(start));
   const [hour, setHour] = useState(start.getHours());
   const [minute, setMinute] = useState(start.getMinutes() - (start.getMinutes() % 5));
@@ -42,6 +48,8 @@ export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }:
       notes: notes.trim() || undefined,
       score,
       instrument,
+      pieces: pieces.length ? pieces : undefined,
+      tags: tags.length ? tags : undefined,
       startedAt: editableTime ? startDate.toISOString() : initial.startedAt,
       durationSec,
     });
@@ -107,6 +115,13 @@ export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }:
           </View>
         </Section>
       )}
+
+      <Section title={`${t.form.pieces} (${t.form.optional})`}>
+        <ChipPicker options={knownPieces} selected={pieces} onChange={setPieces} label={(k) => k} placeholder={t.form.piecePlaceholder} addLabel={t.form.add} />
+      </Section>
+      <Section title={`${t.form.tags} (${t.form.optional})`}>
+        <ChipPicker options={knownTags} selected={tags} onChange={setTags} label={tagName} placeholder={t.form.tagPlaceholder} addLabel={t.form.add} />
+      </Section>
 
       <Section title={`${t.form.title} (${t.form.optional})`}>
         <Field value={title} onChangeText={setTitle} placeholder={t.form.titlePlaceholder} maxLength={80} />

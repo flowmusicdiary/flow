@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { dictionaries, Dict, instrumentLabel } from './i18n';
+import { dictionaries, Dict, instrumentLabel, tagLabel } from './i18n';
 import { ActiveSession, Lang, Session, Settings } from './types';
 
 const KEYS = { settings: 'flow.settings.v1', sessions: 'flow.sessions.v1', active: 'flow.active.v1' };
@@ -26,6 +26,7 @@ const defaultSettings = (): Settings => ({
   defaultMode: 'counter',
   detection: { sensitivity: 50, graceSec: 4, midi: true },
   micNoticeSeen: false,
+  tools: { bpm: 80, beats: 4, a4: 440 },
 });
 
 interface Store {
@@ -35,6 +36,7 @@ interface Store {
   active: ActiveSession | null;
   t: Dict;
   instr: (key: string) => string;
+  tagName: (key: string) => string;
   updateSettings: (patch: Partial<Settings>) => void;
   addSession: (s: Session) => void;
   updateSession: (s: Session) => void;
@@ -112,6 +114,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ready, settings, sessions, active,
       t: dictionaries[lang],
       instr: (k: string) => instrumentLabel(k, lang),
+      tagName: (k: string) => tagLabel(k, lang),
       updateSettings, addSession, updateSession, deleteSession, importSessions, setActive,
     };
   }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive]);

@@ -26,6 +26,7 @@ export function SessionRow({ s }: { s: Session }) {
         <Txt v="small">{formatDate(d, settings.language)} · {formatTime(d)} · {instr(s.instrument)}</Txt>
         {s.score !== undefined && <Txt v="small" style={{ marginLeft: 'auto', color: colors.accent }}>{s.score}/20</Txt>}
       </View>
+      {s.pieces?.length ? <Txt v="small" numberOfLines={1} style={{ marginTop: 2 }}>{s.pieces.join(' · ')}</Txt> : null}
     </Pressable>
   );
 }

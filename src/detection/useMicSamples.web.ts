@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { LevelListener, rmsDb } from './levels';
+import { SamplesListener } from './levels';
 
 /**
  * Versión web: Web Audio API. El sonido se mide en el navegador y se descarta;
  * no se graba ni se envía a ningún sitio.
  */
-export function useMicLevel(active: boolean, onLevel: LevelListener) {
-  const cb = useRef(onLevel);
-  cb.current = onLevel;
+export function useMicSamples(active: boolean, onSamples: SamplesListener) {
+  const cb = useRef(onSamples);
+  cb.current = onSamples;
   const [error, setError] = useState<'denied' | 'unavailable' | null>(null);
 
   useEffect(() => {
@@ -24,12 +24,12 @@ export function useMicLevel(active: boolean, onLevel: LevelListener) {
         ctx = new AudioContext();
         const src = ctx.createMediaStreamSource(media);
         const analyser = ctx.createAnalyser();
-        analyser.fftSize = 2048;
+        analyser.fftSize = 4096;
         src.connect(analyser);
         const buf = new Float32Array(analyser.fftSize);
         timer = setInterval(() => {
           analyser.getFloatTimeDomainData(buf);
-          cb.current(rmsDb(buf), Date.now());
+          cb.current(buf, ctx!.sampleRate, Date.now());
         }, 100);
         setError(null);
       } catch (e) {

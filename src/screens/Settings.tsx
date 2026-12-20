@@ -6,8 +6,9 @@ import { formatDuration, pad } from '../time';
 import { Screen } from '../components/Screen';
 import Slider from '@react-native-community/slider';
 import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
-import { thresholdFromSensitivity } from '../detection/levels';
+import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
+import { useMicSamples } from '../detection/useMicSamples';
 import { midiSupported } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
@@ -84,6 +85,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
   const setDet = (patch: Partial<typeof det>) => updateSettings({ detection: { ...det, ...patch } });
   const [testing, setTesting] = useState(false);
   const test = useDetector({ active: testing, thresholdDb: thresholdFromSensitivity(det.sensitivity), midi: det.midi, onSound: () => {} });
+  const testMic = useMicSamples(testing, (samples, _rate, at) => test.pushLevel(rmsDb(samples), at));
 
   const goal = settings.goal;
   const setGoalPeriod = (period: 'day' | 'week' | null) =>
@@ -166,8 +168,8 @@ export function Settings({ section }: { section?: SettingsSection }) {
         <Button kind="secondary" label={testing ? t.settings.stopTest : t.settings.testMic} onPress={() => setTesting(!testing)} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
         {testing && (
           <View style={{ marginTop: space(3) }}>
-            {test.micError ? (
-              <Txt style={{ color: colors.danger }}>{test.micError === 'denied' ? t.session.micDenied : t.session.micUnavailable}</Txt>
+            {testMic.error ? (
+              <Txt style={{ color: colors.danger }}>{testMic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable}</Txt>
             ) : (
               <>
                 <LevelMeter db={test.levelDb} thresholdDb={thresholdFromSensitivity(det.sensitivity)} />

@@ -9,4 +9,5 @@ export function rmsDb(samples: Float32Array) {
 /** La sensibilidad (0–100) se traduce a un umbral en dB: más sensibilidad, umbral más bajo. */
 export const thresholdFromSensitivity = (sensitivity: number) => -20 - sensitivity * 0.5;
 
-export type LevelListener = (db: number, at: number) => void;
+/** Recibe cada bloque de muestras del micrófono (valores entre -1 y 1). */
+export type SamplesListener = (samples: Float32Array, sampleRate: number, at: number) => void;
