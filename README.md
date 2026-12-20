@@ -60,6 +60,10 @@ src/components/       piezas reutilizables
 
 ¿Algún problema o sugerencia? Escribe a [flow@demiguel.music](mailto:flow@demiguel.music) o abre una [incidencia](https://github.com/flowmusicdiary/flow/issues).
 
+### Apoya Flow
+
+Flow es gratuita y sin ánimo de lucro. Si te resulta útil, puedes invitarme a un café en [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
+
 ### Licencia
 
 [MIT](LICENSE)
@@ -117,6 +121,10 @@ src/components/       reusable pieces
 ### Contact
 
 Any problem or suggestion? Write to [flow@demiguel.music](mailto:flow@demiguel.music) or open an [issue](https://github.com/flowmusicdiary/flow/issues).
+
+### Support Flow
+
+Flow is free and non-profit. If you find it useful, you can buy me a coffee on [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
 
 ### License
 

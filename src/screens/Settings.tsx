@@ -22,7 +22,7 @@ import { colors, space } from '../theme';
 /** Correo de contacto para errores y sugerencias. Mientras esté vacío, se muestra «próximamente». */
 export const CONTACT_EMAIL = 'flow@demiguel.music';
 /** Enlace de donaciones (p. ej. Buy Me a Coffee). Mientras esté vacío, se muestra «próximamente». */
-export const DONATE_URL = '';
+export const DONATE_URL = 'https://buymeacoffee.com/flow.app';
 /**
  * Las versiones para Google Play y App Store no pueden enlazar a donaciones externas (normas de las
  * tiendas), así que ahí se oculta la sección. Se activa compilando con EXPO_PUBLIC_STORE_BUILD=1.
