@@ -1,7 +1,8 @@
 import Slider from '@react-native-community/slider';
 import React from 'react';
-import { Pressable, Text, TextInput, TextProps, TextInputProps, View, ViewStyle, StyleSheet } from 'react-native';
+import { Animated, Modal, Pressable, Text, TextInput, TextProps, TextInputProps, View, ViewStyle, StyleSheet } from 'react-native';
 import { colors, fonts, radius, space, themed } from '../theme';
+import { GrowBar, useReducedMotion } from './motion';
 import { Mode } from '../types';
 import { useStore } from '../store';
 
@@ -33,15 +34,23 @@ export function Button({
 }
 
 export function Chip({ label, selected, onPress, disabled }: { label: string; selected?: boolean; onPress?: () => void; disabled?: boolean }) {
+  // El color cambia con una transición corta en lugar de golpe.
+  const v = React.useRef(new Animated.Value(selected ? 1 : 0)).current;
+  const reduce = useReducedMotion();
+  React.useEffect(() => {
+    if (reduce) v.setValue(selected ? 1 : 0);
+    else Animated.timing(v, { toValue: selected ? 1 : 0, duration: 180, useNativeDriver: false }).start();
+  }, [selected, reduce, v]);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      onPress={onPress}
-      disabled={disabled}
-      style={[chip.base, selected && chip.on, disabled && { opacity: 0.45 }]}
-    >
-      <Text style={[styles.base, chip.text, selected && { color: colors.paper }]}>{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} onPress={onPress} disabled={disabled}>
+      <Animated.View
+        style={[chip.base, disabled && { opacity: 0.45 }, {
+          backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: [colors.paper + '00', colors.ink] }),
+          borderColor: v.interpolate({ inputRange: [0, 1], outputRange: [colors.line, colors.ink] }),
+        }]}
+      >
+        <Animated.Text style={[styles.base, chip.text, { color: v.interpolate({ inputRange: [0, 1], outputRange: [colors.ink, colors.paper] }) }]}>{label}</Animated.Text>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -189,7 +198,7 @@ const stp = themed(() => StyleSheet.create({
 export function ProgressBar({ ratio }: { ratio: number }) {
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden', marginTop: space(2) }}>
-      <View style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 4 }} />
+      <GrowBar horizontal style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 4 }} />
     </View>
   );
 }
@@ -223,5 +232,18 @@ export function ChipPicker({ options, selected, onChange, label, placeholder, ad
         <Button kind="secondary" label={addLabel} onPress={add} disabled={!text.trim()} />
       </View>
     </View>
+  );
+}
+
+/** Ventana que sube desde abajo sobre un velo; se cierra tocando fuera o con sus botones. */
+export function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(20,18,15,0.45)', justifyContent: 'flex-end' }} onPress={onClose}>
+        <Pressable onPress={() => {}} style={{ backgroundColor: colors.paper, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: space(6), paddingBottom: space(10), width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+          {children}
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }

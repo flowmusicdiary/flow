@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AgendaIcon, BarsIcon, StopwatchIcon } from './src/components/Icons';
+import { ToastProvider } from './src/components/motion';
 import { Splash } from './src/components/Splash';
 import { TabTransition } from './src/components/TabTransition';
 import { NavProvider, Tab, useNav } from './src/nav';
@@ -46,7 +47,9 @@ function Themed({ fontsReady }: { fontsReady: boolean }) {
   return (
     <React.Fragment key={scheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Root fontsReady={fontsReady} />
+      <ToastProvider>
+        <Root fontsReady={fontsReady} />
+      </ToastProvider>
     </React.Fragment>
   );
 }

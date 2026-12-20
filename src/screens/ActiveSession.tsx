@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { MetronomePanel } from '../components/Metronome';
+import { BreathingDot, useToast } from '../components/motion';
 import { TunerPanel } from '../components/Tuner';
 import { Button, Card, Chip, Confirm, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
@@ -22,6 +23,7 @@ import { SessionForm } from './SessionForm';
 export function ActiveSession() {
   useKeepAwake();
   const { t, settings, active, setActive, addSession, instr } = useStore();
+  const toast = useToast();
   const [now, setNow] = useState(Date.now());
   const [stage, setStage] = useState<'run' | 'save' | 'discard'>('run');
   const [frozen, setFrozen] = useState({ sec: 0, mode: 'counter' as LiveMode });
@@ -108,6 +110,7 @@ export function ActiveSession() {
         onSave={(d) => {
           addSession({ ...d, id: newId(), mode: frozen.mode, createdAt: new Date().toISOString() });
           setActive(null);
+          toast(t.session.saved);
         }}
       />
     );
@@ -125,7 +128,10 @@ export function ActiveSession() {
     <Screen scroll={false} edges={['top', 'bottom']}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: space(4) }}>
         <Txt v="label">{t.modes[active.mode]} · {instr(active.instrument)}</Txt>
-        <Txt v="h2" style={{ marginTop: space(2), color: counting ? colors.accent : colors.muted }}>{status}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: space(2) }}>
+          {listening && !micProblem && <BreathingDot active={det.hearing} />}
+          <Txt v="h2" style={{ color: counting ? colors.accent : colors.muted }}>{status}</Txt>
+        </View>
         <Txt
           style={{ fontFamily: fonts.semibold, fontSize: 76, lineHeight: 92, marginTop: space(1), color: counting ? colors.ink : colors.muted, fontVariant: ['tabular-nums'] }}
           accessibilityLiveRegion="polite"
@@ -135,9 +141,9 @@ export function ActiveSession() {
         {listening && !micProblem && (
           <View style={{ alignItems: 'center', marginTop: space(4), width: '70%' }}>
             <LevelMeter db={det.levelDb} thresholdDb={thresholdFromSensitivity(settings.detection.sensitivity)} />
-            <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>{t.session.micLocal}</Txt>
-            {det.midiConnected > 0 && <Txt v="small" style={{ textAlign: 'center' }}>{t.session.midiOn(det.midiConnected)}</Txt>}
-            <Txt v="small" style={{ textAlign: 'center' }}>{t.session.keepOpen}</Txt>
+            <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>
+              {t.session.micLocal}{det.midiConnected > 0 ? ` · ${t.session.midiShort}` : ''}
+            </Txt>
           </View>
         )}
         {micProblem && (

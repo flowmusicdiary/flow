@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Screen } from '../components/Screen';
+import { useToast } from '../components/motion';
 import { Button, Confirm, ModeTag, Section, Txt } from '../components/ui';
 import { useNav } from '../nav';
 import { useStore } from '../store';
@@ -11,6 +12,7 @@ import { SessionForm } from './SessionForm';
 /** Añadir una práctica olvidada, o editar una existente. */
 export function ManualEntry({ editId }: { editId?: string }) {
   const { t, settings, sessions, addSession, updateSession } = useStore();
+  const toast = useToast();
   const { back } = useNav();
   const existing = editId ? sessions.find((s) => s.id === editId) : undefined;
 
@@ -21,7 +23,7 @@ export function ManualEntry({ editId }: { editId?: string }) {
         heading={t.form.editTitle}
         initial={existing}
         onCancel={back}
-        onSave={(d) => { updateSession({ ...existing, ...d }); back(); }}
+        onSave={(d) => { updateSession({ ...existing, ...d }); back(); toast(t.session.saved); }}
         extra={existing.mode !== 'manual' ? <Txt v="small" style={{ marginTop: space(4) }}>{t.form.lockedDate}</Txt> : null}
       />
     );
@@ -38,6 +40,7 @@ export function ManualEntry({ editId }: { editId?: string }) {
       onSave={(d) => {
         addSession({ ...d, id: newId(), mode: 'manual', createdAt: new Date().toISOString() });
         back();
+        toast(t.session.saved);
       }}
     />
   );

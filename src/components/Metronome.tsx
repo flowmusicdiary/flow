@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
 import { createMetronome, Metronome as Engine } from '../tools/metronome';
+import { BeatDot } from './motion';
 import { Button, Chip, Stepper, Txt } from './ui';
 
 const BEATS = [0, 2, 3, 4, 6];
@@ -15,6 +16,8 @@ export function MetronomePanel() {
   const [beats, setBeats] = useState(settings.tools.beats);
   const [running, setRunning] = useState(false);
   const [beat, setBeat] = useState(-1);
+  const [tick, setTick] = useState(0);
+  const onBeat = (b: number) => { setBeat(b); setTick((x) => x + 1); };
   const engine = useRef<Engine | null>(null);
   const taps = useRef<number[]>([]);
 
@@ -32,7 +35,7 @@ export function MetronomePanel() {
       return;
     }
     engine.current = engine.current ?? createMetronome();
-    engine.current.start(bpm, beats, setBeat);
+    engine.current.start(bpm, beats, onBeat);
     setRunning(true);
     save(bpm, beats);
   };
@@ -57,7 +60,7 @@ export function MetronomePanel() {
         <Txt v="muted">{t.session.bpm}</Txt>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {Array.from({ length: dots }, (_, i) => (
-            <View key={i} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: running && beat === i ? (i === 0 && beats > 0 ? colors.accent : colors.ink) : colors.line }} />
+            <BeatDot key={i} on={running && beat === i} accent={i === 0 && beats > 0} tick={tick} />
           ))}
         </View>
       </View>

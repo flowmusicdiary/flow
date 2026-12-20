@@ -4,6 +4,7 @@ import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { colors, space } from '../theme';
 import { addDays, dayKey, formatDuration, startOfDay, startOfWeek } from '../time';
 import { Session } from '../types';
+import { GrowBar } from './motion';
 import { Txt } from './ui';
 
 const weekStarts = (n: number) => {
@@ -23,7 +24,7 @@ export function WeeklyBars({ sessions }: { sessions: Session[] }) {
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, gap: 4 }}>
         {weeks.map((w, i) => (
-          <View key={i} style={{ flex: 1, height: Math.max(2, (w.sec / max) * 110), backgroundColor: w.sec ? (i === weeks.length - 1 ? colors.accent : colors.heat2) : colors.line, borderRadius: 2 }} />
+          <GrowBar key={i} delay={i * 25} style={{ flex: 1, height: Math.max(2, (w.sec / max) * 110), backgroundColor: w.sec ? (i === weeks.length - 1 ? colors.accent : colors.heat2) : colors.line, borderRadius: 2 }} />
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
@@ -110,7 +111,7 @@ export function TimeList({ rows }: { rows: [string, number][] }) {
             <Txt style={{ flex: 1 }} numberOfLines={1}>{label}</Txt>
             <Txt>{formatDuration(sec)}</Txt>
           </View>
-          <View style={{ height: 3, marginTop: 4, width: `${Math.round((sec / max) * 100)}%`, backgroundColor: colors.heat2, borderRadius: 2 }} />
+          <GrowBar horizontal style={{ height: 3, marginTop: 4, width: `${Math.round((sec / max) * 100)}%`, backgroundColor: colors.heat2, borderRadius: 2 }} />
         </View>
       ))}
     </View>

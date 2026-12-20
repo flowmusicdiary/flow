@@ -1,0 +1,145 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { colors, fonts, space } from '../theme';
+
+const native = Platform.OS !== 'web';
+
+/** true si el sistema pide reducir el movimiento: entonces las animaciones van directas al final. */
+export function useReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    return () => sub.remove();
+  }, []);
+  return reduce;
+}
+
+/** Valor que pasa de 0 a 1 al aparecer el componente (o al cambiar `key`). */
+export function useEntrance(duration = 500, delay = 0) {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) { v.setValue(1); return; }
+    Animated.timing(v, { toValue: 1, duration, delay, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+  }, [v, duration, delay, reduce]);
+  return v;
+}
+
+/** Fundido suave al aparecer (para el calendario al cambiar de semana o mes). */
+export function FadeIn({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  const v = useEntrance(260);
+  return <Animated.View style={[style, { opacity: v }]}>{children}</Animated.View>;
+}
+
+/** Barra que crece desde la base (vertical) o desde la izquierda (horizontal). */
+export function GrowBar({ style, horizontal, delay = 0 }: { style: ViewStyle; horizontal?: boolean; delay?: number }) {
+  const v = useEntrance(650, delay);
+  return (
+    <Animated.View
+      style={[style, horizontal
+        ? { transformOrigin: 'left', transform: [{ scaleX: v }] }
+        : { transformOrigin: 'bottom', transform: [{ scaleY: v }] }]}
+    />
+  );
+}
+
+/** Punto que «respira» mientras el modo Automático te oye tocar. */
+export function BreathingDot({ active }: { active: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!active || reduce) { v.setValue(active ? 1 : 0); return; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+      Animated.timing(v, { toValue: 0.25, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [active, reduce, v]);
+  return (
+    <Animated.View
+      style={{
+        width: 10, height: 10, borderRadius: 5, backgroundColor: active ? colors.accent : colors.line,
+        opacity: active ? v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) : 1,
+        transform: [{ scale: active ? v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.25] }) : 1 }],
+      }}
+    />
+  );
+}
+
+/** Punto del metrónomo: late (crece y vuelve) cada vez que le toca el pulso. */
+export function BeatDot({ on, accent, tick }: { on: boolean; accent: boolean; tick: number }) {
+  const v = useRef(new Animated.Value(1)).current;
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!on || reduce) return;
+    v.setValue(1.6);
+    Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: native }).start();
+  }, [on, tick, reduce, v]);
+  return (
+    <Animated.View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: on ? (accent ? colors.accent : colors.ink) : colors.line, transform: [{ scale: v }] }} />
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** La onda de tinta de la pantalla de inicio, dibujándose una vez (al cumplir el objetivo). */
+export function InkWave({ width = 120 }: { width?: number }) {
+  const H = 14, A = 4, L = 24;
+  let d = '';
+  for (let x = 0; x <= width; x += 2) d += `${x === 0 ? 'M' : 'L'}${x} ${(H / 2 + Math.sin((x / L) * Math.PI * 2) * A * Math.min(1, x / 16)).toFixed(2)}`;
+  const length = width * 1.35;
+  const v = useEntrance(1100, 150);
+  return (
+    <Svg width={width} height={H}>
+      <AnimatedPath
+        d={d}
+        stroke={colors.accent}
+        strokeWidth={2}
+        fill="none"
+        strokeLinecap="round"
+        strokeDasharray={`${length}`}
+        strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [length, 0] })}
+      />
+    </Svg>
+  );
+}
+
+/* ---------- Aviso breve («Sesión guardada») ---------- */
+
+const ToastCtx = createContext<(text: string) => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [text, setText] = useState<string | null>(null);
+  const v = useRef(new Animated.Value(0)).current;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const show = useCallback((t: string) => {
+    setText(t);
+    if (timer.current) clearTimeout(timer.current);
+    Animated.timing(v, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+    timer.current = setTimeout(() => {
+      Animated.timing(v, { toValue: 0, duration: 260, useNativeDriver: native }).start(() => setText(null));
+    }, 2000);
+  }, [v]);
+  return (
+    <ToastCtx.Provider value={show}>
+      {children}
+      {text !== null && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 96, alignItems: 'center' }}>
+          <Animated.View
+            accessibilityLiveRegion="polite"
+            style={{
+              backgroundColor: colors.ink, borderRadius: 20, paddingHorizontal: space(5), paddingVertical: space(2),
+              opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
+            }}
+          >
+            <Animated.Text style={{ color: colors.paper, fontFamily: fonts.medium, fontSize: 15 }}>{text}</Animated.Text>
+          </Animated.View>
+        </View>
+      )}
+    </ToastCtx.Provider>
+  );
+}

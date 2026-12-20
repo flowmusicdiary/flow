@@ -27,6 +27,8 @@ export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }:
   const [instrument, setInstrument] = useState(initial.instrument);
   const [pieces, setPieces] = useState<string[]>(initial.pieces ?? []);
   const [tags, setTags] = useState<string[]>(initial.tags ?? []);
+  // Título y etiquetas quedan plegados salvo que la sesión ya los tenga.
+  const [more, setMore] = useState(!!initial.title || !!initial.tags?.length);
   // Piezas ya usadas, de la más reciente a la más antigua (las sesiones están ordenadas por fecha).
   const knownPieces = [...new Set(sessions.flatMap((x) => x.pieces ?? []))].slice(0, 12);
   const knownTags = [...TAG_KEYS, ...new Set(sessions.flatMap((x) => x.tags ?? []).filter((k) => !(TAG_KEYS as readonly string[]).includes(k)))];
@@ -119,19 +121,26 @@ export function SessionForm({ mode, heading, initial, onSave, onCancel, extra }:
       <Section title={`${t.form.pieces} (${t.form.optional})`}>
         <ChipPicker options={knownPieces} selected={pieces} onChange={setPieces} label={(k) => k} placeholder={t.form.piecePlaceholder} addLabel={t.form.add} />
       </Section>
-      <Section title={`${t.form.tags} (${t.form.optional})`}>
-        <ChipPicker options={knownTags} selected={tags} onChange={setTags} label={tagName} placeholder={t.form.tagPlaceholder} addLabel={t.form.add} />
-      </Section>
-
-      <Section title={`${t.form.title} (${t.form.optional})`}>
-        <Field value={title} onChangeText={setTitle} placeholder={t.form.titlePlaceholder} maxLength={80} />
-      </Section>
       <Section title={`${t.form.notes} (${t.form.optional})`}>
         <Field value={notes} onChangeText={setNotes} placeholder={t.form.notesPlaceholder} multiline />
       </Section>
       <Section title={`${t.form.score} (${t.form.optional})`}>
         <ScoreField value={score} onChange={setScore} />
       </Section>
+
+      <Pressable onPress={() => setMore(!more)} hitSlop={8} accessibilityRole="button" style={{ marginTop: space(6), minHeight: 44, justifyContent: 'center' }}>
+        <Txt style={{ textDecorationLine: 'underline' }}>{more ? t.form.lessDetails : t.form.moreDetails}</Txt>
+      </Pressable>
+      {more && (
+        <>
+      <Section title={`${t.form.title} (${t.form.optional})`}>
+        <Field value={title} onChangeText={setTitle} placeholder={t.form.titlePlaceholder} maxLength={80} />
+      </Section>
+      <Section title={`${t.form.tags} (${t.form.optional})`}>
+        <ChipPicker options={knownTags} selected={tags} onChange={setTags} label={tagName} placeholder={t.form.tagPlaceholder} addLabel={t.form.add} />
+      </Section>
+        </>
+      )}
 
       <Button big label={t.save} onPress={save} disabled={invalid} style={{ marginTop: space(8) }} />
       {extra}

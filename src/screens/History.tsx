@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
+import { FadeIn } from '../components/motion';
 import { SessionRow } from '../components/SessionRow';
 import { Chip, Txt } from '../components/ui';
 import { useStore } from '../store';
@@ -72,9 +73,12 @@ export function History() {
         <Arrow label="›" onPress={() => move(1)} disabled={atEnd} />
       </View>
 
-      {view === 'week'
-        ? <WeekBars from={range.from} perDay={perDay} selected={selected} onPick={toggle} weekdays={t.history.weekdays} />
-        : <MonthGrid month={anchor} perDay={perDay} selected={selected} onPick={toggle} weekdays={t.history.weekdays} />}
+      {/* Fundido suave al cambiar de semana o de mes. */}
+      <FadeIn key={`${view}-${dayKey(range.from)}`}>
+        {view === 'week'
+          ? <WeekBars from={range.from} perDay={perDay} selected={selected} onPick={toggle} weekdays={t.history.weekdays} />
+          : <MonthGrid month={anchor} perDay={perDay} selected={selected} onPick={toggle} weekdays={t.history.weekdays} />}
+      </FadeIn>
 
       <View style={st.summary}>
         <Txt v="label">{selected ? formatWeekday(selected, lang) : t.history.total}</Txt>
