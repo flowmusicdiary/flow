@@ -25,7 +25,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Flow uses a small hand-written navigator (`src/nav.tsx`), not Expo Router: three fixed tabs (Practice, History, Progress) plus a stack of full-screen pages closed with "Back" (and Android's back button). Keep navigation this simple; tools such as metronome/tuner live inside an active session, and About lives at the bottom of Settings.
+- Flow uses a small hand-written navigator (`src/nav.tsx`), not Expo Router: three fixed tabs (Practice, History, Progress) plus a stack of full-screen pages closed with "Back" (and Android's back button). Keep navigation this simple; tools such as metronome/tuner live inside an active session, and "About Flow" is shown inside the "About Flow and help" section of Settings.
 - All user-facing text goes through `src/i18n.ts` (Spanish and English).
 
 ## Building with EAS

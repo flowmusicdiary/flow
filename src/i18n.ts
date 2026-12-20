@@ -119,7 +119,7 @@ const es = {
       general: { title: 'General', desc: 'Idioma, apariencia e instrumentos' },
       practice: { title: 'Práctica', desc: 'Modo Automático, objetivo y concentración' },
       data: { title: 'Datos y privacidad', desc: 'Exportar, importar y política de privacidad' },
-      help: { title: 'Ayuda', desc: 'Contacto, donaciones y Sobre Flow' },
+      help: { title: 'Sobre Flow y ayuda', desc: 'Qué es Flow, contacto y donaciones' },
     },
     language: 'Idioma',
     appearance: 'Apariencia',
@@ -182,6 +182,7 @@ const es = {
       'Registra cada sesión con un cronómetro o deja que Flow detecte por sí solo cuándo estás tocando, añade a mano las que olvidaste y revisa tu constancia en un calendario. ' +
       'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo. ' +
       'Flow está diseñada por Héctor de Miguel.',
+    abstractTitle: 'Sobre Flow',
     openSource: 'Código abierto · Licencia MIT',
     noSpam: 'No te enviaremos nada salvo actualizaciones o información relevante.',
     version: 'Versión',
@@ -304,7 +305,7 @@ const en: Dict = {
       general: { title: 'General', desc: 'Language, appearance and instruments' },
       practice: { title: 'Practice', desc: 'Automatic mode, goal and focus' },
       data: { title: 'Data and privacy', desc: 'Export, import and privacy policy' },
-      help: { title: 'Help', desc: 'Contact, donations and About Flow' },
+      help: { title: 'About Flow and help', desc: 'What Flow is, contact and donations' },
     },
     language: 'Language',
     appearance: 'Appearance',
@@ -367,6 +368,7 @@ const en: Dict = {
       'Log each session with a timer or let Flow detect on its own when you are playing, add the ones you forgot by hand and review your consistency on a calendar. ' +
       'Your data stays on your device. The code is public so anyone can check it and improve it. ' +
       'Flow is designed by Héctor de Miguel.',
+    abstractTitle: 'About Flow',
     openSource: 'Open source · MIT License',
     noSpam: "We won't send you anything except updates or relevant information.",
     version: 'Version',

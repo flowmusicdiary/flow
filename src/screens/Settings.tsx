@@ -9,6 +9,7 @@ import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
 import { thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { midiSupported } from '../detection/useMidi';
+import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
 import { INSTRUMENT_KEYS } from '../i18n';
 import { useNav } from '../nav';
@@ -269,6 +270,8 @@ export function Settings({ section }: { section?: SettingsSection }) {
       )}
       {section === 'help' && (
         <>
+      <AboutContent />
+
       <Section title={t.settings.help}>
         <Txt v="muted">{t.settings.helpBody}</Txt>
         {CONTACT_EMAIL ? (
@@ -294,11 +297,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
         )}
       </Section>
 
-      <View style={{ marginTop: space(12), borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space(4) }}>
-        <Pressable onPress={() => push({ name: 'about' })} hitSlop={8} accessibilityRole="button">
-          <Txt v="muted" style={{ textDecorationLine: 'underline' }}>{t.settings.about}</Txt>
-        </Pressable>
-      </View>
+      <Txt v="small" style={{ marginTop: space(8) }}>{t.about.version} {appVersion}</Txt>
         </>
       )}
       {!section && (

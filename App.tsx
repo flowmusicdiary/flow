@@ -9,7 +9,6 @@ import { AgendaIcon, BarsIcon, StopwatchIcon } from './src/components/Icons';
 import { Splash } from './src/components/Splash';
 import { TabTransition } from './src/components/TabTransition';
 import { NavProvider, Tab, useNav } from './src/nav';
-import { About } from './src/screens/About';
 import { ActiveSession } from './src/screens/ActiveSession';
 import { History } from './src/screens/History';
 import { Onboarding } from './src/screens/Onboarding';
@@ -77,7 +76,6 @@ function Main() {
     const screen = (() => {
       switch (top.name) {
         case 'settings': return <Settings section={top.section} />;
-        case 'about': return <About />;
         case 'privacy': return <Privacy />;
         case 'session': return <SessionDetail id={top.id} />;
         case 'manual': return <ManualEntry key={top.editId ?? 'new'} editId={top.editId} />;
