@@ -18,7 +18,7 @@ Cuando exportas tus datos, Flow crea un archivo y tú decides dónde guardarlo o
 
 ### Notificaciones
 
-El recordatorio diario es una notificación local programada en tu propio móvil. No pasa por ningún servidor.
+El recordatorio diario es una notificación local programada en tu propio móvil. No pasa por ningún servidor. En Android, mientras una sesión automática escucha, Flow muestra una notificación fija para poder seguir con la pantalla apagada. Si activas «Activar No molestar al empezar», Flow solo cambia ese modo durante la sesión y lo devuelve como estaba.
 
 ### Micrófono y MIDI
 
@@ -54,7 +54,7 @@ When you export your data, Flow creates a file and you decide where to save it o
 
 ### Notifications
 
-The daily reminder is a local notification scheduled on your own phone. It does not go through any server.
+The daily reminder is a local notification scheduled on your own phone. It does not go through any server. On Android, while an automatic session is listening, Flow shows a persistent notification so it can keep going with the screen off. If you turn on "Turn on Do Not Disturb when starting", Flow only changes that mode during the session and puts it back as it was.
 
 ### Microphone and MIDI
 

@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Seguir escuchando con la pantalla apagada. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <!-- Con un instrumento MIDI (sin micrófono), el servicio es de "dispositivo conectado". -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+  <!-- Activar No molestar al empezar una sesión (el usuario lo autoriza en Ajustes del sistema). -->
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+  <application>
+    <service
+      android:name="expo.modules.flowsystem.ListeningService"
+      android:exported="false"
+      android:foregroundServiceType="microphone|connectedDevice" />
+  </application>
+</manifest>

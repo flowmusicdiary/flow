@@ -1,0 +1,8 @@
+{
+  "name": "flow-system",
+  "version": "1.0.0",
+  "description": "Escucha con la pantalla apagada y No molestar automático en Android para Flow",
+  "main": "index.ts",
+  "private": true,
+  "license": "MIT"
+}

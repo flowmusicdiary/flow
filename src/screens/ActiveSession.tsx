@@ -16,6 +16,7 @@ import { colors, fonts, space } from '../theme';
 import { formatClock, newId } from '../time';
 import { ActiveSession as Active, LiveMode } from '../types';
 import { SessionForm } from './SessionForm';
+import { setDnd, startBackgroundListening, stopBackgroundListening, systemSupported } from '../system';
 
 /**
  * Sesión en curso, en modo Contador o Automático. Ocupa toda la pantalla (sin pestañas)
@@ -32,6 +33,13 @@ export function ActiveSession() {
   ref.current = active;
   const lastSaved = useRef(0);
   const graceMs = settings.detection.graceSec * 1000;
+
+  // No molestar mientras dura la sesión (Android), y vuelta al estado anterior al terminar.
+  useEffect(() => {
+    if (!settings.autoDnd) return;
+    setDnd(true);
+    return () => { setDnd(false); };
+  }, [settings.autoDnd]);
 
   // Automático: cada vez que el detector te oye tocar, abre un tramo o lo alarga.
   const onSound = useCallback((at: number, since: number) => {
@@ -50,6 +58,12 @@ export function ActiveSession() {
 
   const listening = !!active && active.mode === 'auto' && !active.paused && stage === 'run';
   const useAudio = settings.detection.source === 'audio';
+  // Con la pantalla apagada, Flow sigue escuchando gracias a una notificación fija (Android).
+  useEffect(() => {
+    if (!listening || !systemSupported) return;
+    startBackgroundListening('Flow', useAudio ? t.session.bgListening : t.session.bgMidi, useAudio);
+    return () => stopBackgroundListening();
+  }, [listening, useAudio, t]);
   const voice = useVoiceFilter(listening && useAudio && settings.detection.ignoreSpeech);
   const det = useDetector({
     speechRef: voice.speechRef,
@@ -159,6 +173,7 @@ export function ActiveSession() {
             <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>
               {t.session.micLocal}
             </Txt>
+            {systemSupported && <Txt v="small" style={{ marginTop: space(1), textAlign: 'center', color: colors.muted }}>{t.session.lockOk}</Txt>}
           </View>
         )}
         {micProblem && (

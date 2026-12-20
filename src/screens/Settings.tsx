@@ -10,6 +10,7 @@ import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { useMicSamples } from '../detection/useMicSamples';
 import { useVoiceFilter } from '../detection/useVoiceFilter';
+import { openDndSettings, systemSupported, useDndAccess } from '../system';
 import { bluetoothMidiSupported, midiSupported, scanBluetoothMidi } from '../detection/useMidi';
 import { AboutContent, appVersion } from './About';
 import { LevelMeter } from './ActiveSession';
@@ -22,6 +23,11 @@ import { colors, space } from '../theme';
 export const CONTACT_EMAIL = '';
 /** Enlace de donaciones (p. ej. Buy Me a Coffee). Mientras esté vacío, se muestra «próximamente». */
 export const DONATE_URL = '';
+/**
+ * Las versiones para Google Play y App Store no pueden enlazar a donaciones externas (normas de las
+ * tiendas), así que ahí se oculta la sección. Se activa compilando con EXPO_PUBLIC_STORE_BUILD=1.
+ */
+export const STORE_BUILD = process.env.EXPO_PUBLIC_STORE_BUILD === '1';
 
 export type SettingsSection = 'general' | 'practice' | 'data' | 'help';
 const GROUPS: SettingsSection[] = ['general', 'practice', 'data', 'help'];
@@ -83,6 +89,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
   };
 
   const det = settings.detection;
+  const dndAccess = useDndAccess();
   const setDet = (patch: Partial<typeof det>) => updateSettings({ detection: { ...det, ...patch } });
   const [testing, setTesting] = useState(false);
   const testAudio = testing && det.source === 'audio';
@@ -284,6 +291,27 @@ export function Settings({ section }: { section?: SettingsSection }) {
       </Section>
 
       <Section title={t.settings.focus}>
+        {systemSupported && (
+          <View style={{ marginBottom: space(4) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) }}>
+              <Txt style={{ flex: 1 }}>{t.settings.autoDnd}</Txt>
+              <Switch
+                value={settings.autoDnd}
+                onValueChange={(v) => { updateSettings({ autoDnd: v }); if (v && !dndAccess) openDndSettings(); }}
+                trackColor={{ true: colors.accent, false: colors.line }}
+                thumbColor={colors.paper}
+                {...({ activeThumbColor: colors.paper } as object)}
+              />
+            </View>
+            <Txt v="small">{t.settings.autoDndHint}</Txt>
+            {settings.autoDnd && !dndAccess && (
+              <>
+                <Txt v="small" style={{ marginTop: space(2), color: colors.danger }}>{t.settings.autoDndAccess}</Txt>
+                <Button kind="secondary" label={t.settings.giveAccess} onPress={openDndSettings} style={{ marginTop: space(2), alignSelf: 'flex-start' }} />
+              </>
+            )}
+          </View>
+        )}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) }}>
           <Txt style={{ flex: 1 }}>{t.settings.dndReminder}</Txt>
           <Switch
@@ -356,6 +384,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
         )}
       </Section>
 
+      {!STORE_BUILD && (
       <Section title={t.settings.donate}>
         <Txt v="muted">{t.settings.donateBody}</Txt>
         {DONATE_URL ? (
@@ -364,6 +393,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
           <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.donateSoon}</Txt>
         )}
       </Section>
+      )}
 
       <Txt v="small" style={{ marginTop: space(8) }}>{t.about.version} {appVersion}</Txt>
         </>

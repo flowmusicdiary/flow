@@ -27,6 +27,8 @@ export interface Settings {
   instruments: string[];
   defaultInstrument: string;
   dndReminder: boolean;
+  /** Android: activar No molestar mientras dura la sesión. */
+  autoDnd: boolean;
   theme: ThemePref;
   /** Objetivo de tiempo opcional, por día o por semana. */
   goal: Goal | null;

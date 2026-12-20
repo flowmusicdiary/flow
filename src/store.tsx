@@ -21,6 +21,7 @@ const defaultSettings = (): Settings => ({
   instruments: [],
   defaultInstrument: '',
   dndReminder: true,
+  autoDnd: false,
   theme: 'system',
   goal: null,
   reminder: { enabled: false, hour: 19, minute: 0 },

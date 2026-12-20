@@ -1,3 +1,4 @@
+import { systemSupported } from '../system';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
@@ -19,7 +20,8 @@ export function Practice() {
   const [instrument, setInstrument] = useState(settings.defaultInstrument);
   const [mode, setMode] = useState<LiveMode>(settings.micNoticeSeen ? settings.defaultMode : 'counter');
   const [micNotice, setMicNotice] = useState(false);
-  const [showDnd, setShowDnd] = useState(settings.dndReminder && !dndShownThisLaunch);
+  // Si Flow ya activa No molestar solo, no hace falta el aviso.
+  const [showDnd, setShowDnd] = useState(settings.dndReminder && !dndShownThisLaunch && !(settings.autoDnd && systemSupported));
 
   const today = new Date();
   const todaySec = useMemo(
