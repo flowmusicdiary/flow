@@ -75,8 +75,8 @@ export function BeatDot({ on, accent, tick }: { on: boolean; accent: boolean; ti
   const reduce = useReducedMotion();
   useEffect(() => {
     if (!on || reduce) return;
-    v.setValue(1.6);
-    Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: native }).start();
+    v.setValue(1.25); // latido suave
+    Animated.timing(v, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: native }).start();
   }, [on, tick, reduce, v]);
   return (
     <Animated.View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: on ? (accent ? colors.accent : colors.ink) : colors.line, transform: [{ scale: v }] }} />
