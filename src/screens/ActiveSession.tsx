@@ -5,6 +5,7 @@ import { Screen } from '../components/Screen';
 import { MetronomePanel } from '../components/Metronome';
 import { BreathingDot, useToast } from '../components/motion';
 import { TunerPanel } from '../components/Tuner';
+import { DronePanel } from '../components/Drone';
 import { Button, Card, Chip, Confirm, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useMicSamples } from '../detection/useMicSamples';
@@ -75,7 +76,7 @@ export function ActiveSession() {
   });
 
   // Herramientas: solo una abierta a la vez, para no llenar la pantalla.
-  const [tool, setTool] = useState<'metronome' | 'tuner' | null>(null);
+  const [tool, setTool] = useState<'metronome' | 'tuner' | 'drone' | null>(null);
   const tuner = useTuner();
   const tunerOn = tool === 'tuner' && stage === 'run';
   // Un único micrófono para el detector y el afinador.
@@ -184,14 +185,20 @@ export function ActiveSession() {
         <View style={{ flexDirection: 'row', gap: space(2), marginTop: space(6) }}>
           <Chip label={t.session.metronome} selected={tool === 'metronome'} onPress={() => setTool(tool === 'metronome' ? null : 'metronome')} />
           <Chip label={t.session.tuner} selected={tool === 'tuner'} onPress={() => setTool(tool === 'tuner' ? null : 'tuner')} />
+          <Chip label={t.session.drone} selected={tool === 'drone'} onPress={() => setTool(tool === 'drone' ? null : 'drone')} />
         </View>
-        {/* Al cerrar el panel, el metrónomo se detiene. */}
+        {/* Al cerrar el panel, el metrónomo o el bordón se detienen. */}
         {tool && (
           <Card style={{ marginTop: space(3), alignSelf: 'stretch' }}>
             {tool === 'metronome' ? (
               <>
                 <MetronomePanel />
                 {isAuto && <Txt v="small" style={{ marginTop: space(2) }}>{t.session.metronomeAutoNote}</Txt>}
+              </>
+            ) : tool === 'drone' ? (
+              <>
+                <DronePanel />
+                {isAuto && useAudio && <Txt v="small" style={{ marginTop: space(2) }}>{t.session.droneAutoNote}</Txt>}
               </>
             ) : (
               <TunerPanel freq={tuner.freq} error={mic.error ? (mic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable) : null} />

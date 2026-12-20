@@ -113,7 +113,7 @@ export function detectPitch(buf: Float32Array, sampleRate: number): number | nul
   return sampleRate / refine(buf, period, sampleRate);
 }
 
-const NAMES = {
+export const NOTE_NAMES = {
   es: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
   en: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
   // En alemán, el Si natural se llama H.
@@ -125,11 +125,11 @@ const NAMES = {
 };
 
 /** Nota más cercana a una frecuencia y su desviación en cents (−50 a +50). */
-export function noteOf(freq: number, lang: keyof typeof NAMES, a4 = 440) {
+export function noteOf(freq: number, lang: keyof typeof NOTE_NAMES, a4 = 440) {
   const midi = 69 + 12 * Math.log2(freq / a4);
   const rounded = Math.round(midi);
   const cents = Math.round((midi - rounded) * 100);
-  const name = NAMES[lang][((rounded % 12) + 12) % 12];
+  const name = NOTE_NAMES[lang][((rounded % 12) + 12) % 12];
   const octave = Math.floor(rounded / 12) - 1;
   return { name, octave, cents };
 }

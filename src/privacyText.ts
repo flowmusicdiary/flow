@@ -19,7 +19,7 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
       { h: 'Micrófono y MIDI', p: 'El modo Automático usa el micrófono solo mientras hay una sesión automática en marcha (o mientras pruebas el micrófono en Ajustes), para medir el volumen y saber si estás tocando, y para la afinación si abres el afinador. Si tienes activado «Ignorar la voz hablada», un modelo de inteligencia artificial (YAMNet, de código abierto) analiza dentro del dispositivo el último segundo de sonido para distinguir la voz de la música; el modelo viene incluido en Flow y no consulta ningún servidor. Cada fragmento de sonido se mide en el dispositivo al momento y se descarta: no se graba, no se guarda en ningún archivo y nunca se envía. Si conectas un piano digital por MIDI, Flow solo detecta que hay notas, no cuáles. Con un instrumento MIDI, Flow no usa el micrófono. El permiso de Bluetooth solo sirve para encontrar y conectar tu instrumento MIDI.' },
       { h: 'Copia en la nube (próximamente)', p: 'Si en el futuro se añade una copia de seguridad con inicio de sesión, será opcional y esta política se actualizará antes explicando qué se guarda y dónde.' },
       { h: 'Código abierto', p: 'El código de Flow es público, así que cualquiera puede comprobar que lo que dice esta política es cierto.' },
-      { h: 'Contacto', p: 'Para cualquier duda sobre privacidad, abre una incidencia en el repositorio de Flow en GitHub.' },
+      { h: 'Contacto', p: 'Para cualquier duda sobre privacidad, escribe a flow@demiguel.music o abre una incidencia en el repositorio de Flow en GitHub.' },
     ],
   },
   en: {
@@ -32,7 +32,7 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
       { h: 'Microphone and MIDI', p: 'Automatic mode uses the microphone only while an automatic session is running (or while you test the microphone in Settings), to measure the volume and tell whether you are playing, and to measure pitch if you open the tuner. If \"Ignore speech\" is on, an artificial intelligence model (YAMNet, open source) analyses the last second of sound on the device to tell speech from music; the model ships with Flow and does not contact any server. Each piece of sound is measured on the device in real time and thrown away: it is not recorded, not saved to any file and never sent. If you connect a digital piano via MIDI, Flow only detects that notes are being played, not which ones. With a MIDI instrument, Flow does not use the microphone. Bluetooth permission is only used to find and connect your MIDI instrument.' },
       { h: 'Cloud backup (coming soon)', p: 'If a backup with sign-in is added in the future, it will be optional and this policy will be updated beforehand to explain what is stored and where.' },
       { h: 'Open source', p: "Flow's code is public, so anyone can check that what this policy says is true." },
-      { h: 'Contact', p: "For any privacy question, open an issue in Flow's GitHub repository." },
+      { h: 'Contact', p: "For any privacy question, write to flow@demiguel.music or open an issue in Flow's GitHub repository." },
     ],
   },
   de: dePrivacy,

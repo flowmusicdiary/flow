@@ -20,7 +20,7 @@ import { useStore } from '../store';
 import { colors, space } from '../theme';
 
 /** Correo de contacto para errores y sugerencias. Mientras esté vacío, se muestra «próximamente». */
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'flow@demiguel.music';
 /** Enlace de donaciones (p. ej. Buy Me a Coffee). Mientras esté vacío, se muestra «próximamente». */
 export const DONATE_URL = '';
 /**

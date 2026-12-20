@@ -47,7 +47,11 @@ export interface Settings {
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
   /** Último tempo y compás del metrónomo, y La de referencia del afinador. */
-  tools: { bpm: number; beats: number; a4: number };
+  tools: {
+    bpm: number; beats: number; a4: number;
+    /** Bordón: nota (0 = Do … 11 = Si), octava, timbre y volumen. */
+    droneNote: number; droneOctave: number; droneTimbre: 'soft' | 'organ'; droneVolume: number;
+  };
 }
 
 export type LiveMode = 'counter' | 'auto';

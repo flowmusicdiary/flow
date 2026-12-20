@@ -34,7 +34,7 @@ El código de Flow es público, así que cualquiera puede comprobar que lo que d
 
 ### Contacto
 
-Para cualquier duda sobre privacidad, abre una incidencia en el [repositorio de Flow en GitHub](https://github.com/flowmusicdiary/flow/issues).
+Para cualquier duda sobre privacidad, escribe a [flow@demiguel.music](mailto:flow@demiguel.music) o abre una incidencia en el [repositorio de Flow en GitHub](https://github.com/flowmusicdiary/flow/issues).
 
 ---
 
@@ -70,5 +70,5 @@ Flow's code is public, so anyone can check that what this policy says is true.
 
 ### Contact
 
-For any privacy question, open an issue in [Flow's GitHub repository](https://github.com/flowmusicdiary/flow/issues).
+For any privacy question, write to [flow@demiguel.music](mailto:flow@demiguel.music) or open an issue in [Flow's GitHub repository](https://github.com/flowmusicdiary/flow/issues).
 
