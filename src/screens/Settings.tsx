@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Linking, Pressable, Switch, View } from 'react-native';
 import { exportBackup, pickBackup } from '../backup';
 import { deleteRecording, recordingsSize } from '../recording/files';
+import { useToast } from '../components/motion';
+import { TaskProgress } from '../components/Progress';
 import { cancelReminders, remindersSupported, scheduleDailyReminder } from '../reminders';
 import { formatDuration, pad } from '../time';
 import { Screen } from '../components/Screen';
@@ -41,6 +43,8 @@ export function Settings({ section }: { section?: SettingsSection }) {
   const [custom, setCustom] = useState('');
   const [dataMsg, setDataMsg] = useState('');
   const [withAudio, setWithAudio] = useState(false);
+  const [task, setTask] = useState<{ label: string; ratio: number | null } | null>(null);
+  const toast = useToast();
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [, refresh] = useState(0);
   const [reminderMsg, setReminderMsg] = useState('');
@@ -59,24 +63,31 @@ export function Settings({ section }: { section?: SettingsSection }) {
   };
 
   const exportData = async () => {
+    setDataMsg('');
+    setTask({ label: t.settings.exporting, ratio: withAudio ? 0 : null });
     try {
-      await exportBackup(settings, sessions, withAudio);
-      setDataMsg(t.settings.exported);
+      await exportBackup(settings, sessions, withAudio, (r) => setTask({ label: t.settings.exporting, ratio: r }));
+      toast(t.settings.exported);
     } catch (e) {
       console.warn('Flow: export failed', e);
+    } finally {
+      setTask(null);
     }
   };
 
   const importData = async () => {
+    setDataMsg('');
     try {
-      const res = await pickBackup();
+      const res = await pickBackup((r) => setTask({ label: t.settings.importing, ratio: r }));
       if (!res) return;
       const added = importSessions(res.sessions);
       const newInstr = res.instruments.filter((i) => !settings.instruments.includes(i));
       if (newInstr.length) updateSettings({ instruments: [...settings.instruments, ...newInstr] });
-      setDataMsg(t.settings.imported(added));
+      toast(t.settings.imported(added));
     } catch {
       setDataMsg(t.settings.importError);
+    } finally {
+      setTask(null);
     }
   };
 
@@ -367,8 +378,9 @@ export function Settings({ section }: { section?: SettingsSection }) {
           />
         </View>
         {withAudio && <Txt v="small" style={{ marginTop: space(1) }}>{t.rec.exportWarn}</Txt>}
-        <Button kind="secondary" label={t.settings.export} onPress={exportData} style={{ marginTop: space(3) }} />
-        <Button kind="secondary" label={t.settings.import} onPress={importData} style={{ marginTop: space(3) }} />
+        <Button kind="secondary" label={t.settings.export} onPress={exportData} disabled={!!task} style={{ marginTop: space(3) }} />
+        <Button kind="secondary" label={t.settings.import} onPress={importData} disabled={!!task} style={{ marginTop: space(3) }} />
+        {task && <TaskProgress label={task.label} ratio={task.ratio} />}
         <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.importHint}</Txt>
         {!!dataMsg && <Txt style={{ marginTop: space(2), color: colors.accent }}>{dataMsg}</Txt>}
         <Txt style={{ marginTop: space(4) }}>{t.settings.backup}</Txt>
@@ -396,6 +408,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
             });
             setConfirmWipe(false);
             refresh((n) => n + 1);
+            toast(t.rec.wiped);
           }} />
         ) : (
           <Button kind="ghost" label={t.rec.wipe} onPress={() => setConfirmWipe(true)} style={{ marginTop: space(2), alignSelf: 'flex-start' }} />

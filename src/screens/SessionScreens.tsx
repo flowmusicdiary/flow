@@ -49,6 +49,7 @@ export function ManualEntry({ editId }: { editId?: string }) {
 
 export function SessionDetail({ id }: { id: string }) {
   const { t, settings, sessions, deleteSession, updateSession, instr, tagName } = useStore();
+  const toast = useToast();
   const { back, push } = useNav();
   const [confirm, setConfirm] = useState(false);
   const s = sessions.find((x) => x.id === id);
@@ -87,7 +88,7 @@ export function SessionDetail({ id }: { id: string }) {
       <View style={{ marginTop: space(10), gap: space(3) }}>
         <Button kind="secondary" label={t.edit} onPress={() => push({ name: 'manual', editId: s.id })} />
         {confirm ? (
-          <Confirm text={t.history.deleteConfirm} yes={t.delete} no={t.cancel} onYes={() => { deleteSession(s.id); back(); }} onNo={() => setConfirm(false)} />
+          <Confirm text={t.history.deleteConfirm} yes={t.delete} no={t.cancel} onYes={() => { deleteSession(s.id); back(); toast(t.history.deleted); }} onNo={() => setConfirm(false)} />
         ) : (
           <Button kind="ghost" label={t.delete} onPress={() => setConfirm(true)} />
         )}
