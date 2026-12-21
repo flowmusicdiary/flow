@@ -13,6 +13,11 @@
         "light": "./assets/icon.png",
         "dark": "./assets/icon-dark.png",
         "tinted": "./assets/icon-tinted.png"
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.io.github.flowmusicdiary.flow"
+        ]
       }
     },
     "android": {
@@ -76,7 +81,8 @@
             }
           ]
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",
