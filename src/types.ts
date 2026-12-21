@@ -65,7 +65,9 @@ export interface Settings {
   tools: {
     bpm: number; beats: number; a4: number; tunerTolerance: number;
     /** Bordón: nota (0 = Do … 11 = Si), octava, timbre y volumen. */
-    droneNote: number; droneOctave: number; droneTimbre: 'soft' | 'organ'; droneVolume: number;
+    droneNote: number; droneOctave: number; droneTimbre: 'soft' | 'organ' | 'strings' | 'reed';
+    /** Sonido del metrónomo. */
+    metroSound: 'classic' | 'click' | 'wood' | 'bell'; droneVolume: number;
   };
 }
 

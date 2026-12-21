@@ -26,7 +26,7 @@ export function Onboarding() {
       <Txt v="muted" style={{ marginTop: space(1) }}>{t.tagline} {t.taglineSub}</Txt>
 
       <Section title={t.onboarding.chooseLang}>
-        <View style={{ flexDirection: 'row', gap: space(2) }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
           {LANGUAGES.map((l) => (
             <Chip key={l.code} label={l.label} selected={settings.language === l.code} onPress={() => updateSettings({ language: l.code })} />
           ))}

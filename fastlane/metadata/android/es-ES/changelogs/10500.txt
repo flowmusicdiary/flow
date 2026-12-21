@@ -3,3 +3,4 @@
 • Nuevo logo e icono claro u oscuro
 • Bordón (drone) dentro de la sesión
 • Grabar fragmentos en .mp3 dentro de la sesión
+• 4 timbres de bordón y 4 sonidos de metrónomo (incluido el clic de estudio)

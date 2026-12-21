@@ -1,5 +1,8 @@
+import { CLICK_RATE, clickSamples, MetroSound } from './clickSound';
+
 export interface Metronome {
-  start(bpm: number, beats: number, onBeat: (beat: number) => void): void;
+  start(bpm: number, beats: number, onBeat: (beat: number) => void, sound?: MetroSound): void;
+  setSound(sound: MetroSound): void;
   setTempo(bpm: number, beats: number): void;
   stop(): void;
 }
@@ -13,17 +16,28 @@ export function createMetronome(): Metronome {
   let interval = 0.5;
   let beats = 4;
   let cb: (b: number) => void = () => {};
+  let sound: MetroSound = 'classic';
+  const cache = new Map<string, AudioBuffer>();
+  const buffer = (accent: boolean) => {
+    const key = `${sound}-${accent}`;
+    let b = cache.get(key);
+    if (!b && ctx) {
+      const data = clickSamples(sound, accent);
+      b = ctx.createBuffer(1, data.length, CLICK_RATE);
+      b.copyToChannel(data, 0);
+      cache.set(key, b);
+    }
+    return b;
+  };
 
   const click = (at: number, accent: boolean) => {
     if (!ctx) return;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = accent ? 1760 : 1175;
-    g.gain.setValueAtTime(accent ? 0.6 : 0.4, at);
-    g.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
-    o.connect(g).connect(ctx.destination);
-    o.start(at);
-    o.stop(at + 0.05);
+    const b = buffer(accent);
+    if (!b) return;
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(ctx.destination);
+    s.start(at);
   };
   const schedule = () => {
     if (!ctx) return;
@@ -38,8 +52,9 @@ export function createMetronome(): Metronome {
   };
 
   return {
-    start(bpm, b, onBeat) {
+    start(bpm, b, onBeat, snd = 'classic') {
       this.stop();
+      sound = snd;
       ctx = ctx ?? new AudioContext();
       ctx.resume().catch(() => {});
       interval = 60 / bpm; beats = b; cb = onBeat; n = 0; next = ctx.currentTime + 0.05;
@@ -47,6 +62,7 @@ export function createMetronome(): Metronome {
       timer = setInterval(schedule, 25);
     },
     setTempo(bpm, b) { interval = 60 / bpm; beats = b; },
+    setSound(snd) { sound = snd; },
     stop() {
       if (timer) clearInterval(timer);
       timer = null;

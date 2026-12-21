@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
+import { METRO_SOUNDS, MetroSound } from '../tools/clickSound';
 import { createMetronome, Metronome as Engine } from '../tools/metronome';
 import { BeatDot } from './motion';
 import { Button, Chip, Stepper, Txt } from './ui';
@@ -14,6 +15,7 @@ export function MetronomePanel() {
   const { t, settings, updateSettings } = useStore();
   const [bpm, setBpm] = useState(settings.tools.bpm);
   const [beats, setBeats] = useState(settings.tools.beats);
+  const [sound, setSound] = useState<MetroSound>(settings.tools.metroSound ?? 'classic');
   const [running, setRunning] = useState(false);
   const [beat, setBeat] = useState(-1);
   const [tick, setTick] = useState(0);
@@ -35,7 +37,7 @@ export function MetronomePanel() {
       return;
     }
     engine.current = engine.current ?? createMetronome();
-    engine.current.start(bpm, beats, onBeat);
+    engine.current.start(bpm, beats, onBeat, sound);
     setRunning(true);
     save(bpm, beats);
   };
@@ -79,6 +81,16 @@ export function MetronomePanel() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
         {BEATS.map((n) => (
           <Chip key={n} label={n === 0 ? t.session.noAccent : `${n}/4`} selected={beats === n} onPress={() => { setBeats(n); save(bpm, n); }} />
+        ))}
+      </View>
+      <Txt v="muted" style={{ marginTop: space(3) }}>{t.session.sound}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
+        {METRO_SOUNDS.map((k) => (
+          <Chip key={k} label={t.session.sounds[k]} selected={sound === k} onPress={() => {
+            setSound(k);
+            engine.current?.setSound(k);
+            updateSettings({ tools: { ...settings.tools, bpm, beats, metroSound: k } });
+          }} />
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: space(3), marginTop: space(3) }}>

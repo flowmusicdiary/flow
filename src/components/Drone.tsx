@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
 import { createDrone } from '../tools/drone';
-import { Drone as Engine, DroneTimbre, droneFreq } from '../tools/droneTone';
+import { DRONE_TIMBRES, Drone as Engine, DroneTimbre, droneFreq } from '../tools/droneTone';
 import { NOTE_NAMES } from '../tools/pitch';
 import { Button, Chip, Stepper, Txt } from './ui';
 
@@ -53,8 +53,9 @@ export function DronePanel() {
         <Stepper value={octave} min={1} max={6} onChange={(o) => { setOctave(o); save({ droneOctave: o }); }} format={(v) => `${names[note]}${v}`} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(3) }}>
-        <Chip label={t.session.droneSoft} selected={timbre === 'soft'} onPress={() => { setTimbre('soft'); save({ droneTimbre: 'soft' }); }} />
-        <Chip label={t.session.droneOrgan} selected={timbre === 'organ'} onPress={() => { setTimbre('organ'); save({ droneTimbre: 'organ' }); }} />
+        {DRONE_TIMBRES.map((k) => (
+          <Chip key={k} label={t.session.timbres[k]} selected={timbre === k} onPress={() => { setTimbre(k); save({ droneTimbre: k }); }} />
+        ))}
       </View>
       <Txt v="muted" style={{ marginTop: space(3) }}>{t.session.volume}</Txt>
       <Slider
