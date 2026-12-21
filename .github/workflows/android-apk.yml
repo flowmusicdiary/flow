@@ -40,9 +40,15 @@ jobs:
       - name: Preparar la firma propia (si están los secretos)
         env:
           KS: ${{ secrets.FLOW_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.FLOW_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/flow-release.jks"
+            echo "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/flow-release.jks"
+            PW="$(printf '%s' "$PW" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            if ! keytool -list -keystore "$RUNNER_TEMP/flow-release.jks" -storepass "$PW" >/dev/null 2>&1; then
+              echo "::error::La contraseña del secreto FLOW_KEYSTORE_PASSWORD no abre la clave (o FLOW_KEYSTORE_BASE64 está incompleto). Revisa los dos secretos."
+              exit 1
+            fi
             echo "FLOW_KEYSTORE_PATH=$RUNNER_TEMP/flow-release.jks" >> "$GITHUB_ENV"
             echo "Firma: clave propia de Flow"
           else

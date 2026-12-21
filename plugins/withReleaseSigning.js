@@ -7,9 +7,9 @@ const SIGNING = `
         release {
             if (System.getenv('FLOW_KEYSTORE_PATH')) {
                 storeFile file(System.getenv('FLOW_KEYSTORE_PATH'))
-                storePassword System.getenv('FLOW_KEYSTORE_PASSWORD')
+                storePassword System.getenv('FLOW_KEYSTORE_PASSWORD')?.trim()
                 keyAlias 'flow'
-                keyPassword System.getenv('FLOW_KEYSTORE_PASSWORD')
+                keyPassword System.getenv('FLOW_KEYSTORE_PASSWORD')?.trim()
             }
         }`;
 
