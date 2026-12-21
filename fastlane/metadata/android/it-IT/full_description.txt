@@ -27,7 +27,7 @@ CONCENTRAZIONE
 • Promemoria giornaliero per esercitarti.
 • Widget con il tempo di oggi e la tua serie.
 
-Modalità chiara e scura, 8 lingue ed esportazione dei dati in JSON.
+Modalità chiara e scura, 8 lingue ed backup automatico nel tuo cloud (Google Drive, Proton Drive, Dropbox…) ed esportazione dei dati in JSON.
 
 Open source (MIT): https://github.com/flowmusicdiary/flow
 Contatti: flow@demiguel.music

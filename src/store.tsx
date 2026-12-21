@@ -5,6 +5,7 @@ import { getLocales } from 'expo-localization';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Appearance, AppState } from 'react-native';
 import { getAppIcon, setAppIcon } from './system';
+import { backupDue, runAutoBackup } from './autoBackup';
 import { dictionaries, Dict, instrumentLabel, tagLabel } from './i18n';
 import { ActiveSession, Lang, Session, Settings } from './types';
 
@@ -50,6 +51,8 @@ interface Store {
   deleteSession: (id: string) => void;
   /** Añade las sesiones que aún no existen (por id). Devuelve cuántas se añadieron. */
   importSessions: (incoming: Session[]) => number;
+  /** Hace ahora la copia automática en la carpeta elegida (true si salió bien). */
+  backupNow: () => Promise<boolean | null>;
   /** persist=false actualiza solo en memoria (para cambios muy frecuentes del detector). */
   setActive: (a: ActiveSession | null, persist?: boolean) => void;
 }
@@ -130,6 +133,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Mantiene al día el widget de la pantalla de inicio (Android).
+  // Copia de seguridad automática: al abrir Flow y al salir de ella, si toca, se guarda en la carpeta elegida.
+  const latest = useRef({ settings, sessions });
+  latest.current = { settings, sessions };
+  const backingUp = useRef(false);
+  const backupIfDue = useCallback(async (force = false) => {
+    const { settings: st, sessions: ss } = latest.current;
+    if (backingUp.current || !st.autoBackup?.folderUri || (!force && !backupDue(st.autoBackup))) return null;
+    backingUp.current = true;
+    try {
+      await runAutoBackup(st, ss);
+      updateSettings({ autoBackup: { ...st.autoBackup, lastAt: new Date().toISOString(), failed: false } });
+      return true;
+    } catch (e) {
+      console.warn('Flow: automatic backup failed', e);
+      updateSettings({ autoBackup: { ...st.autoBackup, failed: true } });
+      return false;
+    } finally {
+      backingUp.current = false;
+    }
+  }, [updateSettings]);
+  useEffect(() => {
+    if (!ready || !settings.autoBackup?.folderUri) return;
+    const first = setTimeout(() => { backupIfDue(); }, 8000);
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'background') backupIfDue(); });
+    return () => { clearTimeout(first); sub.remove(); };
+  }, [ready, settings.autoBackup?.folderUri, backupIfDue]);
+
   // Icono «Sistema» (Android): al salir de la app se pone el icono del modo claro u oscuro actual.
   useEffect(() => {
     if (settings.appIcon !== 'system') return;
@@ -162,8 +192,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       instr: (k: string) => instrumentLabel(k, lang),
       tagName: (k: string) => tagLabel(k, lang),
       updateSettings, addSession, updateSession, deleteSession, importSessions, setActive,
+      backupNow: () => backupIfDue(true),
     };
-  }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive]);
+  }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive, backupIfDue]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

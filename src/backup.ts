@@ -21,7 +21,8 @@ const fileName = () => `flow-${new Date().toISOString().slice(0, 10)}.json`;
 /** Guarda una copia en un archivo .json que el usuario puede enviarse o guardar donde quiera. */
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-export async function exportBackup(settings: Settings, sessions: Session[], withAudio = false, onProgress?: (r: number) => void) {
+/** El contenido de una copia (el mismo para exportar a mano y para la copia automática). */
+export async function backupJson(settings: Settings, sessions: Session[], withAudio = false, onProgress?: (r: number) => void) {
   // Sin audios, las sesiones no apuntan a grabaciones que no viajan en el archivo.
   const list = withAudio ? sessions : sessions.map(({ recordings: _r, ...s }) => s);
   const data: Backup = { app: 'Flow', version: 1, exportedAt: new Date().toISOString(), settings, sessions: list };
@@ -35,7 +36,11 @@ export async function exportBackup(settings: Settings, sessions: Session[], with
       await tick();
     }
   }
-  const json = JSON.stringify(data, null, 2);
+  return JSON.stringify(data, null, 2);
+}
+
+export async function exportBackup(settings: Settings, sessions: Session[], withAudio = false, onProgress?: (r: number) => void) {
+  const json = await backupJson(settings, sessions, withAudio, onProgress);
   if (Platform.OS === 'web') {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));

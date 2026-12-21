@@ -43,6 +43,8 @@ export interface Settings {
   /** Android: activar No molestar mientras dura la sesión. */
   autoDnd: boolean;
   theme: ThemePref;
+  /** Copia de seguridad automática en una carpeta elegida por el usuario. */
+  autoBackup?: AutoBackup;
   /** Icono de la app en Android: fijo o siguiendo el modo claro/oscuro del sistema. */
   appIcon?: 'system' | 'light' | 'dark';
   /** Objetivo de tiempo opcional, por día o por semana. */
@@ -97,4 +99,15 @@ export interface ActiveSession {
   lastSoundAt?: number | null;
   /** Tomas grabadas en esta sesión. */
   recordings?: Recording[];
+}
+
+export interface AutoBackup {
+  /** Carpeta elegida con el selector del sistema (content://…), con permiso permanente. */
+  folderUri?: string;
+  folderName?: string;
+  every: 'day' | 'week';
+  withAudio: boolean;
+  lastAt?: string;
+  /** La última vez falló (por ejemplo, se quitó el permiso o la carpeta ya no existe). */
+  failed?: boolean;
 }

@@ -28,9 +28,9 @@ El modo Automático usa el micrófono solo mientras hay una sesión automática 
 
 Flow solo graba cuando pulsas el botón Grabar dentro de una sesión, y en pantalla se indica mientras graba. Cada toma se guarda como archivo .mp3 en la carpeta privada de Flow en tu dispositivo y nunca se envía a ningún sitio. Por defecto se borran solas a los 30 días (puedes cambiarlo en Ajustes), salvo las que marques con una estrella. Solo salen del dispositivo si tú decides compartir o descargar una toma, o si marcas «Incluir las grabaciones» al exportar. En la versión web, las grabaciones solo existen mientras la página está abierta.
 
-### Copia en la nube (próximamente)
+### Copias de seguridad
 
-Si en el futuro se añade una copia de seguridad con inicio de sesión, será opcional y esta política se actualizará antes explicando qué se guarda y dónde.
+Copia automática (opcional): si eliges una carpeta en Ajustes, Flow guarda allí un archivo con tus datos cada día o cada semana (y tus grabaciones, si lo marcas). La carpeta la eliges tú con el selector del sistema y puede estar en tu móvil o en tu propia nube (Google Drive, Proton Drive, Dropbox…); Flow no tiene servidores ni cuentas y nunca ve tus contraseñas. Copia de Android: Android puede guardar los datos de Flow, sin las grabaciones, en la copia de seguridad de tu cuenta de Google, según cómo la tengas configurada en el móvil.
 
 ### Código abierto
 
@@ -68,9 +68,9 @@ Automatic mode uses the microphone only while an automatic session is running (o
 
 Flow only records when you press the Record button inside a session, and the screen shows when it is recording. Each take is saved as an .mp3 file in Flow's private folder on your device and is never sent anywhere. By default they are deleted automatically after 30 days (you can change this in Settings), except the ones you star. They only leave your device if you choose to share or download a take, or tick "Include recordings" when exporting. In the web version, recordings only exist while the page is open.
 
-### Cloud backup (coming soon)
+### Backups
 
-If a backup with sign-in is added in the future, it will be optional and this policy will be updated beforehand to explain what is stored and where.
+Automatic backup (optional): if you choose a folder in Settings, Flow saves a file with your data there every day or every week (and your recordings, if you tick it). You choose the folder with the system picker, and it can be on your phone or in your own cloud (Google Drive, Proton Drive, Dropbox…); Flow has no servers or accounts and never sees your passwords. Android backup: Android may include Flow's data, without recordings, in your Google account's backup, depending on how you have it set up on your phone.
 
 ### Open source
 

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Appearance, Linking, Pressable, Switch, View } from 'react-native';
 import { exportBackup, pickBackup } from '../backup';
+import { autoBackupSupported, chooseBackupFolder } from '../autoBackup';
 import { deleteRecording, recordingsSize } from '../recording/files';
 import { useToast } from '../components/motion';
 import { TaskProgress } from '../components/Progress';
 import { cancelReminders, remindersSupported, scheduleDailyReminder } from '../reminders';
-import { formatDuration, pad } from '../time';
+import { formatDate, formatDuration, formatTime, pad } from '../time';
 import { Screen } from '../components/Screen';
 import Slider from '@react-native-community/slider';
 import { Button, Chip, Confirm, Field, Section, Stepper, Txt } from '../components/ui';
@@ -365,6 +366,8 @@ export function Settings({ section }: { section?: SettingsSection }) {
       )}
       {section === 'data' && (
         <>
+      <AutoBackupSection />
+
       <Section title={t.settings.data}>
         <Txt v="muted">{t.settings.privacy}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(3) }}>
@@ -383,8 +386,6 @@ export function Settings({ section }: { section?: SettingsSection }) {
         {task && <TaskProgress label={task.label} ratio={task.ratio} />}
         <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.importHint}</Txt>
         {!!dataMsg && <Txt style={{ marginTop: space(2), color: colors.accent }}>{dataMsg}</Txt>}
-        <Txt style={{ marginTop: space(4) }}>{t.settings.backup}</Txt>
-        <Txt v="small">{t.settings.backupSoon}</Txt>
         <Pressable onPress={() => push({ name: 'privacy' })} hitSlop={8} accessibilityRole="button" style={{ marginTop: space(4), minHeight: 44, justifyContent: 'center' }}>
           <Txt style={{ textDecorationLine: 'underline' }}>{t.settings.privacyPolicy}</Txt>
         </Pressable>
@@ -491,5 +492,73 @@ function AppIconChoice() {
       </View>
       <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.appIconHint}</Txt>
     </View>
+  );
+}
+
+/** Copia de seguridad automática: una carpeta elegida una vez (Drive, Proton Drive, el móvil…). */
+function AutoBackupSection() {
+  const { t, settings, updateSettings, backupNow } = useStore();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const a = settings.autoBackup ?? { every: 'day' as const, withAudio: false };
+  const set = (patch: Partial<typeof a>) => updateSettings({ autoBackup: { ...a, ...patch } });
+  const now = async () => {
+    setBusy(true);
+    const ok = await backupNow();
+    setBusy(false);
+    toast(ok ? t.settings.backupDone : t.settings.backupFailed);
+  };
+  const choose = async () => {
+    const dir = await chooseBackupFolder();
+    if (!dir) return;
+    updateSettings({ autoBackup: { ...a, folderUri: dir.uri, folderName: dir.name, lastAt: undefined, failed: false } });
+    // Primera copia en cuanto se elige la carpeta.
+    setTimeout(() => { now(); }, 300);
+  };
+  if (!autoBackupSupported) {
+    return (
+      <Section title={t.settings.backup}>
+        <Txt v="small">{t.settings.backupHint}</Txt>
+        <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.reminderWeb}</Txt>
+      </Section>
+    );
+  }
+  const last = a.lastAt ? new Date(a.lastAt) : null;
+  return (
+    <Section title={t.settings.backup}>
+      <Txt v="small">{t.settings.backupHint}</Txt>
+      {a.folderUri ? (
+        <>
+          <Txt style={{ marginTop: space(3) }}>{t.settings.backupFolder(a.folderName || '—')}</Txt>
+          <Txt v="small" style={{ marginTop: space(1), color: a.failed ? colors.danger : colors.muted }}>
+            {a.failed ? t.settings.backupFailed : last ? t.settings.backupLast(`${formatDate(last, settings.language)} · ${formatTime(last)}`) : t.settings.backupNever}
+          </Txt>
+          <Txt v="muted" style={{ marginTop: space(3) }}>{t.settings.backupEvery}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
+            <Chip label={t.settings.backupDaily} selected={a.every === 'day'} onPress={() => set({ every: 'day' })} />
+            <Chip label={t.settings.backupWeekly} selected={a.every === 'week'} onPress={() => set({ every: 'week' })} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(3) }}>
+            <Txt style={{ flex: 1 }}>{t.rec.exportWith}</Txt>
+            <Switch
+              value={a.withAudio}
+              onValueChange={(v) => set({ withAudio: v })}
+              trackColor={{ true: colors.accent, false: colors.line }}
+              thumbColor={colors.paper}
+              {...({ activeThumbColor: colors.paper } as object)}
+            />
+          </View>
+          {a.withAudio && <Txt v="small" style={{ marginTop: space(1) }}>{t.rec.exportWarn}</Txt>}
+          <Button kind="secondary" label={t.settings.backupNow} onPress={now} disabled={busy} style={{ marginTop: space(3) }} />
+          {busy && <TaskProgress label={t.settings.backupSaving} />}
+          <View style={{ flexDirection: 'row', gap: space(4), marginTop: space(3) }}>
+            <Pressable onPress={choose} hitSlop={8} accessibilityRole="button"><Txt v="small" style={{ textDecorationLine: 'underline' }}>{t.settings.backupChange}</Txt></Pressable>
+            <Pressable onPress={() => updateSettings({ autoBackup: undefined })} hitSlop={8} accessibilityRole="button"><Txt v="small" style={{ textDecorationLine: 'underline', color: colors.danger }}>{t.settings.backupOff}</Txt></Pressable>
+          </View>
+        </>
+      ) : (
+        <Button kind="secondary" label={t.settings.backupChoose} onPress={choose} style={{ marginTop: space(3), alignSelf: 'flex-start' }} />
+      )}
+    </Section>
   );
 }

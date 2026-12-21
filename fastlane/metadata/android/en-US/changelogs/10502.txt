@@ -1,0 +1,2 @@
+• Automatic backup to your own cloud (Google Drive, Proton Drive, Dropbox…)
+• Default session titles in your language
