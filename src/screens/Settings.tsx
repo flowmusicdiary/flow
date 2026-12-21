@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Appearance, Linking, Pressable, Switch, View } from 'react-native';
+import { Appearance, Linking, Platform, Pressable, Switch, View } from 'react-native';
 import { exportBackup, pickBackup } from '../backup';
 import { autoBackupSupported, chooseBackupFolder } from '../autoBackup';
 import { deleteRecording, recordingsSize } from '../recording/files';
@@ -121,7 +121,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
     setScanning(true); setFound(null); setBtDenied(false);
     const r = await scanBluetoothMidi().catch(() => [] as { id: string; name: string }[]);
     setScanning(false);
-    if (r === 'denied') setBtDenied(true); else setFound(r);
+    if (r === 'denied') setBtDenied(true); else if (Platform.OS !== 'ios') setFound(r);
   };
   const testMic = useMicSamples(testAudio, (samples, rate, at) => {
     testVoice.push(samples, rate);
@@ -259,7 +259,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
             {bluetoothMidiSupported && (
               <View style={{ marginTop: space(5) }}>
                 <Txt>{t.settings.bluetooth}</Txt>
-                {det.bluetooth.map((d) => (
+                {Platform.OS !== 'ios' && det.bluetooth.map((d) => (
                   <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space(2) }}>
                     <Txt style={{ flex: 1 }}>{d.name}</Txt>
                     <Button kind="ghost" label={t.settings.forget} onPress={() => setDet({ bluetooth: det.bluetooth.filter((x) => x.id !== d.id) })} />
@@ -274,7 +274,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
                     <Button kind="secondary" label={t.settings.pair} onPress={() => { setDet({ bluetooth: [...det.bluetooth, f] }); setFound(null); }} />
                   </View>
                 ))}
-                <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.bluetoothHint}</Txt>
+                <Txt v="small" style={{ marginTop: space(2) }}>{Platform.OS === 'ios' ? t.settings.bluetoothHintIos : t.settings.bluetoothHint}</Txt>
               </View>
             )}
           </>

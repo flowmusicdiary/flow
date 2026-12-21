@@ -216,6 +216,7 @@ export const fr: Dict = {
     noneFound: 'Aucun trouvé. Vérifie que le MIDI Bluetooth de l’instrument est activé et qu’il est près du téléphone.',
     bluetoothDenied: 'Flow a besoin de l’autorisation Bluetooth pour trouver ton instrument.',
     bluetoothHint: 'Ne l’associe pas depuis les réglages Bluetooth du téléphone : cherche-le ici. Flow s’y connectera tout seul à chaque séance.',
+    bluetoothHintIos: 'Touche « Rechercher en Bluetooth » : le panneau Bluetooth MIDI de l’iPhone s’ouvre. Connecte ton instrument puis touche OK. Flow l’écoutera tant qu’il reste connecté.',
     pair: 'Associer',
     forget: 'Oublier',
     ignoreSpeech: 'Ignorer la parole',

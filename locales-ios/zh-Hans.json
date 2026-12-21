@@ -1,0 +1,4 @@
+{
+  "NSMicrophoneUsageDescription": "Flow 使用麦克风判断你是否在演奏，并且只在你点按“录音”时录下一段演奏。所有内容都保存在你的手机上，绝不会发送出去。",
+  "NSBluetoothAlwaysUsageDescription": "Flow 使用蓝牙连接你的 MIDI 乐器（数码钢琴、键盘等）。"
+}

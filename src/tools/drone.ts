@@ -1,4 +1,5 @@
-import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer } from 'expo-audio';
+import { audioForPlayback } from '../audioMode';
 import { File, Paths } from 'expo-file-system';
 import { Drone, DroneTimbre, droneSamples } from './droneTone';
 
@@ -48,7 +49,7 @@ export function createDrone(): Drone {
   return {
     start(freq: number, timbre: DroneTimbre, volume: number) {
       stop();
-      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      audioForPlayback();
       const file = new File(Paths.cache, `flow-drone2-${Math.round(freq * 100)}-${timbre}.wav`);
       if (!file.exists) {
         file.create({ overwrite: true });

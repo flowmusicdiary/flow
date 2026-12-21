@@ -18,6 +18,12 @@
         "com.apple.security.application-groups": [
           "group.io.github.flowmusicdiary.flow"
         ]
+      },
+      "buildNumber": "10502",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "Flow uses Bluetooth to connect to your MIDI instrument (digital piano, keyboard…).",
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -42,7 +48,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Flow usa el micrófono solo para saber si estás tocando. El sonido se mide en tu móvil y se descarta: nunca se graba ni se envía."
+          "microphonePermission": "Flow uses the microphone to know when you are playing and, only when you tap Record, to record a fragment. Everything stays on your phone and is never sent anywhere."
         }
       ],
       [
@@ -87,6 +93,16 @@
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",
-    "backgroundColor": "#EFE9DC"
+    "backgroundColor": "#EFE9DC",
+    "locales": {
+      "en": "./locales-ios/en.json",
+      "es": "./locales-ios/es.json",
+      "de": "./locales-ios/de.json",
+      "fr": "./locales-ios/fr.json",
+      "it": "./locales-ios/it.json",
+      "ja": "./locales-ios/ja.json",
+      "ko": "./locales-ios/ko.json",
+      "zh-Hans": "./locales-ios/zh-Hans.json"
+    }
   }
 }

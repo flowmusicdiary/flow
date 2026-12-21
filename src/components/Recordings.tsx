@@ -1,4 +1,5 @@
 import { AudioPlayer, createAudioPlayer } from 'expo-audio';
+import { audioForPlayback } from '../audioMode';
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 import { deleteRecording, recordingUri, shareRecording } from '../recording/files';
@@ -51,6 +52,7 @@ export function RecordingList({ items, onChange }: { items: Recording[]; onChang
     stop();
     const uri = recordingUri(r.id);
     if (!uri) return;
+    audioForPlayback();
     const np = createAudioPlayer(uri);
     np.addListener('playbackStatusUpdate', (st) => {
       if (st.didJustFinish) { setPlaying(false); setPos((x) => ({ at: x.dur || r.durationSec, dur: x.dur || r.durationSec })); }

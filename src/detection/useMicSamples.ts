@@ -1,4 +1,5 @@
-import { requestRecordingPermissionsAsync, setAudioModeAsync, useAudioStream } from 'expo-audio';
+import { requestRecordingPermissionsAsync, useAudioStream } from 'expo-audio';
+import { audioForMic } from '../audioMode';
 import { useEffect, useRef, useState } from 'react';
 import { SamplesListener } from './levels';
 
@@ -21,11 +22,13 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
   useEffect(() => {
     if (!active || !stream) return;
     let stopped = false;
+    let micOn = false;
     (async () => {
       try {
         const perm = await requestRecordingPermissionsAsync();
         if (!perm.granted) { setError('denied'); return; }
-        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+        await audioForMic(true);
+        micOn = true;
         if (stopped) return;
         await stream.start();
         setError(null);
@@ -37,7 +40,7 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
     return () => {
       stopped = true;
       try { stream.stop(); } catch { /* ya parado */ }
-      setAudioModeAsync({ allowsRecording: false }).catch(() => {});
+      if (micOn) audioForMic(false).catch(() => {});
     };
   }, [active, stream]);
 

@@ -216,6 +216,7 @@ export const ko: Dict = {
     noneFound: '찾지 못했습니다. 악기의 블루투스 MIDI가 켜져 있고 휴대폰 가까이에 있는지 확인하세요.',
     bluetoothDenied: '악기를 찾으려면 블루투스 권한이 필요합니다.',
     bluetoothHint: '휴대폰의 블루투스 설정에서 페어링하지 말고 여기서 찾으세요. 연습을 시작할 때마다 Flow가 자동으로 연결합니다.',
+    bluetoothHintIos: '‘블루투스로 찾기’를 탭하면 iPhone의 블루투스 MIDI 화면이 열립니다. 그곳에서 악기를 연결하고 ‘완료’를 탭하세요. 연결되어 있는 동안 Flow가 듣습니다.',
     pair: '페어링',
     forget: '연결 해제',
     ignoreSpeech: '말소리 무시',

@@ -1,0 +1,63 @@
+# Comprueba que la app de iPhone compila, en un Mac de GitHub y sin cuenta de Apple.
+# Compila para el simulador de iPhone (sin firma). La versión para la App Store se hará
+# más adelante con la cuenta de Apple Developer.
+# Se lanza a mano desde la pestaña Actions ("Run workflow") y al publicar una release.
+name: iOS build
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Elegir Xcode más reciente
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el proyecto de iPhone
+        run: npx expo prebuild --platform ios --no-install
+        env:
+          EXPO_OFFLINE: 1
+          CI: 1
+
+      - name: Instalar las librerías nativas (CocoaPods)
+        working-directory: ios
+        run: pod install
+
+      - name: Compilar para el simulador
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Flow.xcworkspace -scheme Flow -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -200
+
+      - name: Guardar la app del simulador
+        run: |
+          cd ios/build/Build/Products/Release-iphonesimulator
+          zip -qry "$GITHUB_WORKSPACE/Flow-simulador.zip" Flow.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flow-iOS-simulador
+          path: Flow-simulador.zip
+          retention-days: 14

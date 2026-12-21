@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { FlowMidi, MidiDevice } from '../../modules/flow-midi';
 
-/** MIDI en el móvil: solo en Android con la app instalada (no en Expo Go). */
-export const midiSupported = Platform.OS === 'android' && !!FlowMidi?.isSupported();
+/** MIDI en el móvil (Android e iPhone) con la app instalada, no en Expo Go. */
+export const midiSupported = Platform.OS !== 'web' && !!FlowMidi?.isSupported();
 export const bluetoothMidiSupported = midiSupported;
 
 /** Instrumentos MIDI por USB y Bluetooth. Cada tecla o pedal cuenta como sonido. */
@@ -35,6 +35,7 @@ export function useMidi(active: boolean, onNote: (at: number) => void, bluetooth
 
 /** Pide los permisos de Bluetooth (en Android 11 o anterior, el de ubicación). */
 export async function requestBluetooth() {
+  if (Platform.OS === 'ios') return true; // el sistema pide el permiso al abrir su panel
   if (Platform.OS !== 'android') return false;
   const v = typeof Platform.Version === 'number' ? Platform.Version : parseInt(String(Platform.Version), 10);
   const P = PermissionsAndroid.PERMISSIONS;

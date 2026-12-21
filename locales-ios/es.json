@@ -1,0 +1,4 @@
+{
+  "NSMicrophoneUsageDescription": "Flow usa el micrófono para saber cuándo estás tocando y, solo cuando pulsas Grabar, para grabar un fragmento. Todo se queda en tu móvil y nunca se envía.",
+  "NSBluetoothAlwaysUsageDescription": "Flow usa Bluetooth para conectarse a tu instrumento MIDI (piano digital, teclado…)."
+}

@@ -216,6 +216,7 @@ export const zh: Dict = {
     noneFound: '未找到。请确认乐器的蓝牙 MIDI 已开启，并靠近手机。',
     bluetoothDenied: 'Flow 需要蓝牙权限才能找到你的乐器。',
     bluetoothHint: '不要在手机的蓝牙设置中配对，请在这里搜索。每次开始练习时，Flow 都会自动连接。',
+    bluetoothHintIos: '点按“通过蓝牙搜索”，会打开 iPhone 的蓝牙 MIDI 面板。在那里连接你的乐器，然后点按“完成”。只要保持连接，Flow 就会聆听。',
     pair: '配对',
     forget: '移除',
     ignoreSpeech: '忽略说话声',

@@ -1,4 +1,5 @@
-import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer } from 'expo-audio';
+import { audioForPlayback } from '../audioMode';
 import { File, Paths } from 'expo-file-system';
 import { barSamples, clickWav, MetroSound, toWav } from './clickSound';
 
@@ -57,7 +58,7 @@ export function createMetronome(): Metronome {
   return {
     start(bpm, beats, onBeat, sound = 'classic') {
       this.stop();
-      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      audioForPlayback();
       state = { bpm: Math.round(bpm), beats, sound }; cb = onBeat; running = true;
       begin();
     },
@@ -73,7 +74,7 @@ export function createMetronome(): Metronome {
     },
     preview(sound) {
       if (running) return;
-      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      audioForPlayback();
       previewPlayers.forEach(release);
       const hi = createAudioPlayer({ uri: cached(`flow-metro2-${sound}-hi.wav`, () => clickWav(sound, true)) });
       const lo = createAudioPlayer({ uri: cached(`flow-metro2-${sound}-lo.wav`, () => clickWav(sound, false)) });

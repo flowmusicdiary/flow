@@ -217,7 +217,7 @@ export function ActiveSession() {
             <Txt v="small" style={{ marginTop: space(3), textAlign: 'center' }}>
               {t.session.micLocal}
             </Txt>
-            {systemSupported && <Txt v="small" style={{ marginTop: space(1), textAlign: 'center', color: colors.muted }}>{t.session.lockOk}</Txt>}
+            {(systemSupported || Platform.OS === 'ios') && <Txt v="small" style={{ marginTop: space(1), textAlign: 'center', color: colors.muted }}>{t.session.lockOk}</Txt>}
           </View>
         )}
         {!isAuto && !active.paused && Platform.OS !== 'web' && (

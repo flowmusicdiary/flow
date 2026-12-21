@@ -216,6 +216,7 @@ export const ja: Dict = {
     noneFound: '見つかりませんでした。楽器の Bluetooth MIDI がオンになっていて、スマートフォンの近くにあるか確認してください。',
     bluetoothDenied: '楽器を探すには Bluetooth の許可が必要です。',
     bluetoothHint: 'スマートフォンの Bluetooth 設定ではペアリングせず、ここで探してください。練習を始めるたびに Flow が自動で接続します。',
+    bluetoothHintIos: '「Bluetooth で探す」をタップすると、iPhone の Bluetooth MIDI 画面が開きます。そこで楽器を接続して「完了」をタップしてください。接続している間、Flow が聞き取ります。',
     pair: 'ペアリング',
     forget: '登録を解除',
     ignoreSpeech: '話し声を無視',
