@@ -62,7 +62,7 @@ src/components/       piezas reutilizables
 
 ### Apoya Flow
 
-Flow es gratuita y sin ánimo de lucro. Si te resulta útil, puedes invitarme a un café en [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
+Flow es gratuita y sin ánimo de lucro. Para estar en la App Store, Apple cobra 99 € cada año, y Google Play cobra 25 $ una sola vez. Si te resulta útil, puedes ayudar a cubrir esos costes invitándome a un café en [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
 
 ### Licencia
 
@@ -124,7 +124,7 @@ Any problem or suggestion? Write to [flow@demiguel.music](mailto:flow@demiguel.m
 
 ### Support Flow
 
-Flow is free and non-profit. If you find it useful, you can buy me a coffee on [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
+Flow is free and non-profit. To be on the App Store, Apple charges €99 every year, and Google Play charges a one-time $25. If you find it useful, you can help cover those costs by buying me a coffee on [Buy Me a Coffee](https://buymeacoffee.com/flow.app).
 
 ### License
 

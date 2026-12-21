@@ -235,7 +235,7 @@ export const ja: Dict = {
     helpBody: '不具合の報告やご提案はこちらまで：',
     contactSoon: '連絡先メールアドレスは近日公開。',
     donate: 'Flow を支援',
-    donateBody: 'Flow は無料で広告もありません。役に立ったら、アプリストアの費用のためにコーヒーを一杯ごちそうしてください。',
+    donateBody: 'Flow は無料で広告もなく、これからも変わりません。App Store に掲載するには Apple に毎年 99 €、Google Play には一度だけ 25 $ がかかります。Flow が役に立ったら、コーヒー一杯でこれらの費用を支えてください。あなたや他の音楽家が使い続けられるようになります。',
     donateButton: 'コーヒーをごちそうする',
     donateSoon: '寄付リンクは近日公開。',
   },

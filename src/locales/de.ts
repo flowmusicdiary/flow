@@ -235,7 +235,7 @@ export const de: Dict = {
     helpBody: 'Melde einen Fehler oder schick uns einen Vorschlag an:',
     contactSoon: 'Kontakt-E-Mail folgt in Kürze.',
     donate: 'Flow unterstützen',
-    donateBody: 'Flow ist kostenlos und werbefrei. Wenn es dir hilft, kannst du mir einen Kaffee spendieren, um die Kosten für die App-Stores zu decken.',
+    donateBody: 'Flow ist kostenlos, werbefrei und bleibt es auch. Für den App Store verlangt Apple jedes Jahr 99 €, Google Play einmalig 25 $. Wenn dir Flow hilft, deckst du mit einem Kaffee diese Kosten, damit du und andere Musiker Flow weiter nutzen könnt.',
     donateButton: 'Spendier mir einen Kaffee',
     donateSoon: 'Spendenlink folgt in Kürze.',
   },

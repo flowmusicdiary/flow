@@ -235,7 +235,7 @@ export const ko: Dict = {
     helpBody: '버그 신고나 제안은 다음 주소로 보내 주세요:',
     contactSoon: '문의 이메일은 곧 제공됩니다.',
     donate: 'Flow 후원하기',
-    donateBody: 'Flow는 무료이며 광고가 없습니다. 도움이 되었다면 앱 스토어 비용을 위해 커피 한 잔을 사 주세요.',
+    donateBody: 'Flow는 무료이고 광고가 없으며 앞으로도 그렇습니다. App Store에 올리려면 Apple에 매년 99 €, Google Play에는 한 번 25 $가 듭니다. Flow가 도움이 되었다면 커피 한 잔으로 이 비용을 함께 부담해 주세요. 여러분과 다른 음악가들이 계속 사용할 수 있습니다.',
     donateButton: '커피 한 잔 사 주기',
     donateSoon: '후원 링크는 곧 제공됩니다.',
   },

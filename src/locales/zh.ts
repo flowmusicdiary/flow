@@ -235,7 +235,7 @@ export const zh: Dict = {
     helpBody: '报告错误或提出建议，请写信至：',
     contactSoon: '联系邮箱即将公布。',
     donate: '支持 Flow',
-    donateBody: 'Flow 免费且无广告。如果它对你有帮助，可以请我喝杯咖啡，帮助支付应用商店的费用。',
+    donateBody: 'Flow 免费、无广告，并将一直如此。上架 App Store 需要每年向 Apple 支付 99 欧元，Google Play 则需一次性支付 25 美元。如果 Flow 对你有帮助，请我喝杯咖啡就能帮忙承担这些费用，让你和其他音乐人可以继续使用。',
     donateButton: '请我喝杯咖啡',
     donateSoon: '捐助链接即将公布。',
   },
