@@ -2,3 +2,4 @@
 • Adjustable "In tune" margin in the tuner
 • New logo with light or dark icon
 • Drone inside the session
+• Record .mp3 takes inside the session

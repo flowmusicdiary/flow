@@ -14,6 +14,7 @@ WERKZEUGE IN DER ÜBEEINHEIT
 • Metronom mit Taktarten und Tap-Tempo.
 • Präzises Stimmgerät von A0 bis C8, mit einstellbarem Kammerton und Toleranz.
 • Bordun (Drone) für die Intonation.
+• Ausschnitte als .mp3 aufnehmen, anhören, umbenennen und teilen. Sie bleiben auf deinem Handy und werden nach der gewählten Zeit automatisch gelöscht.
 
 DEIN FORTSCHRITT
 • Wochen- und Monatsverlauf mit Kalender.

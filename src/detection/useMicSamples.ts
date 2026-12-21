@@ -12,7 +12,7 @@ export function useMicSamples(active: boolean, onSamples: SamplesListener) {
   const [error, setError] = useState<'denied' | 'unavailable' | null>(null);
 
   const { stream } = useAudioStream({
-    sampleRate: 22050,
+    sampleRate: 44100, // calidad suficiente para las grabaciones; el detector y el afinador se adaptan
     channels: 1,
     encoding: 'float32',
     onBuffer: (b) => cb.current(new Float32Array(b.data), b.sampleRate, Date.now()),

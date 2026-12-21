@@ -6,6 +6,9 @@ import { MetronomePanel } from '../components/Metronome';
 import { BreathingDot, useToast } from '../components/motion';
 import { TunerPanel } from '../components/Tuner';
 import { DronePanel } from '../components/Drone';
+import { RecorderPanel } from '../components/Recorder';
+import { Mp3Recorder } from '../recording/encoder';
+import { deleteRecording, saveRecording } from '../recording/files';
 import { Button, Card, Chip, Confirm, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useMicSamples } from '../detection/useMicSamples';
@@ -14,8 +17,8 @@ import { useTuner } from '../tools/useTuner';
 import { useDetector } from '../detection/useDetector';
 import { elapsedMs, useStore } from '../store';
 import { colors, fonts, space } from '../theme';
-import { formatClock, newId } from '../time';
-import { ActiveSession as Active, LiveMode } from '../types';
+import { dayKey, formatClock, newId } from '../time';
+import { ActiveSession as Active, LiveMode, Recording } from '../types';
 import { SessionForm } from './SessionForm';
 import { setDnd, startBackgroundListening, stopBackgroundListening, systemSupported } from '../system';
 
@@ -76,18 +79,50 @@ export function ActiveSession() {
   });
 
   // Herramientas: solo una abierta a la vez, para no llenar la pantalla.
-  const [tool, setTool] = useState<'metronome' | 'tuner' | 'drone' | null>(null);
+  const [tool, setTool] = useState<'metronome' | 'tuner' | 'drone' | 'record' | null>(null);
+  // Grabación: el .mp3 se codifica sobre la marcha con las mismas muestras del micrófono.
+  const rec = useRef(new Mp3Recorder());
+  const [recording, setRecording] = useState(false);
+  const [recSec, setRecSec] = useState(0);
   const tuner = useTuner();
   const tunerOn = tool === 'tuner' && stage === 'run';
   // Un único micrófono para el detector y el afinador.
   // Con MIDI el micrófono no se usa (salvo para el afinador).
-  const mic = useMicSamples((listening && useAudio) || tunerOn, (samples, rate, at) => {
+  const mic = useMicSamples((listening && useAudio) || tunerOn || recording, (samples, rate, at) => {
     if (listening && useAudio) {
       voice.push(samples, rate);
       det.pushLevel(rmsDb(samples), at);
     }
     if (tunerOn) tuner.push(samples, rate);
+    if (recording) rec.current.push(samples, rate);
   });
+
+  /** Termina la toma en curso y la guarda en la sesión activa. */
+  const stopRecording = () => {
+    setRecording(false);
+    const out = rec.current.finish();
+    const a = ref.current;
+    if (!out || !a || out.seconds < 0.5) return;
+    const id = newId();
+    saveRecording(id, out.bytes);
+    const list = a.recordings ?? [];
+    const r: Recording = { id, name: `${t.rec.take} ${list.length + 1} - ${dayKey(new Date(a.startedAt))}`, createdAt: new Date().toISOString(), durationSec: Math.round(out.seconds), size: out.bytes.length };
+    const next = { ...a, recordings: [...list, r] };
+    ref.current = next;
+    setActive(next);
+  };
+  const toggleRecording = () => {
+    if (recording) return stopRecording();
+    setRecSec(0);
+    setRecording(true);
+  };
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => setRecSec(rec.current.seconds), 500);
+    return () => clearInterval(id);
+  }, [recording]);
+  // Cerrar el panel o salir de la pantalla detiene y guarda la toma.
+  useEffect(() => { if (tool !== 'record' && recording) stopRecording(); }, [tool]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -117,7 +152,8 @@ export function ActiveSession() {
   const resume = (mode: LiveMode) =>
     setActive({ ...paused(active), mode, paused: false, runningSince: mode === 'counter' ? Date.now() : null });
   const finish = () => {
-    const p = paused(active);
+    if (recording) stopRecording();
+    const p = paused(ref.current ?? active);
     setActive(p);
     // La etiqueta de la sesión es la del modo con el que se registró la mayor parte del tiempo.
     setFrozen({ sec: Math.max(1, Math.round(p.accumulatedMs / 1000)), mode: p.autoMs * 2 > p.accumulatedMs ? 'auto' : 'counter' });
@@ -132,7 +168,7 @@ export function ActiveSession() {
         initial={{ startedAt: active.startedAt, durationSec: frozen.sec, instrument: active.instrument }}
         onCancel={() => setStage('run')}
         onSave={(d) => {
-          addSession({ ...d, id: newId(), mode: frozen.mode, createdAt: new Date().toISOString() });
+          addSession({ ...d, id: newId(), mode: frozen.mode, recordings: ref.current?.recordings, createdAt: new Date().toISOString() });
           setActive(null);
           toast(t.session.saved);
         }}
@@ -182,10 +218,11 @@ export function ActiveSession() {
             {mic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable}
           </Txt>
         )}
-        <View style={{ flexDirection: 'row', gap: space(2), marginTop: space(6) }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2), marginTop: space(6) }}>
           <Chip label={t.session.metronome} selected={tool === 'metronome'} onPress={() => setTool(tool === 'metronome' ? null : 'metronome')} />
           <Chip label={t.session.tuner} selected={tool === 'tuner'} onPress={() => setTool(tool === 'tuner' ? null : 'tuner')} />
           <Chip label={t.session.drone} selected={tool === 'drone'} onPress={() => setTool(tool === 'drone' ? null : 'drone')} />
+          <Chip label={recording ? `● ${t.rec.tool}` : t.rec.tool} selected={tool === 'record'} onPress={() => setTool(tool === 'record' ? null : 'record')} />
         </View>
         {/* Al cerrar el panel, el metrónomo o el bordón se detienen. */}
         {tool && (
@@ -195,6 +232,15 @@ export function ActiveSession() {
                 <MetronomePanel />
                 {isAuto && <Txt v="small" style={{ marginTop: space(2) }}>{t.session.metronomeAutoNote}</Txt>}
               </>
+            ) : tool === 'record' ? (
+              <RecorderPanel
+                recording={recording}
+                seconds={recSec}
+                error={mic.error && !recording ? (mic.error === 'denied' ? t.session.micDenied : t.session.micUnavailable) : null}
+                onToggle={toggleRecording}
+                items={active.recordings ?? []}
+                onChange={(next) => ref.current && setActive({ ...ref.current, recordings: next })}
+              />
             ) : tool === 'drone' ? (
               <>
                 <DronePanel />
@@ -207,7 +253,7 @@ export function ActiveSession() {
         )}
       </ScrollView>
       {stage === 'discard' ? (
-        <Confirm text={t.session.discardConfirm} yes={t.session.discard} no={t.cancel} onYes={() => setActive(null)} onNo={() => setStage('run')} />
+        <Confirm text={t.session.discardConfirm} yes={t.session.discard} no={t.cancel} onYes={() => { if (recording) rec.current.finish(); active.recordings?.forEach((r) => deleteRecording(r.id)); setActive(null); }} onNo={() => setStage('run')} />
       ) : (
         <View style={{ gap: space(3), paddingBottom: space(4) }}>
           <View style={{ flexDirection: 'row', gap: space(3) }}>

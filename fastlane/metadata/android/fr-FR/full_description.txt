@@ -14,6 +14,7 @@ OUTILS PENDANT LA SÉANCE
 • Métronome avec mesures et tap tempo.
 • Accordeur précis de La0 à Do8, avec diapason et marge réglables.
 • Bourdon (drone) pour travailler la justesse.
+• Enregistre des extraits en .mp3 pour t’écouter, les renommer et les partager. Ils restent sur ton téléphone et sont supprimés automatiquement après le délai choisi.
 
 TA PROGRESSION
 • Historique hebdomadaire et mensuel avec calendrier.

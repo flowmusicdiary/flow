@@ -9,7 +9,7 @@ import { ModeTag, Txt } from './ui';
 
 export function SessionRow({ s }: { s: Session }) {
   const { push } = useNav();
-  const { settings, instr } = useStore();
+  const { t, settings, instr } = useStore();
   const d = new Date(s.startedAt);
   return (
     <Pressable
@@ -18,7 +18,12 @@ export function SessionRow({ s }: { s: Session }) {
       style={({ pressed }) => [{ paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.line, borderStyle: 'dashed' }, pressed && { opacity: 0.6 }]}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(3) }}>
-        <Txt v="h2" style={{ flex: 1, fontSize: 17 }} numberOfLines={1}>{sessionTitle(s)}</Txt>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+          <Txt v="h2" style={{ flexShrink: 1, fontSize: 17 }} numberOfLines={1}>{sessionTitle(s)}</Txt>
+          {s.recordings?.length ? (
+            <View accessibilityLabel={t.rec.hasRecordings} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger }} />
+          ) : null}
+        </View>
         <Txt v="h2" style={{ fontSize: 17 }}>{formatDuration(s.durationSec)}</Txt>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: 2, flexWrap: 'wrap' }}>

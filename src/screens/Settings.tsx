@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, Switch, View } from 'react-native';
 import { exportBackup, pickBackup } from '../backup';
+import { deleteRecording, recordingsSize } from '../recording/files';
 import { cancelReminders, remindersSupported, scheduleDailyReminder } from '../reminders';
 import { formatDuration, pad } from '../time';
 import { Screen } from '../components/Screen';
 import Slider from '@react-native-community/slider';
-import { Button, Chip, Field, Section, Stepper, Txt } from '../components/ui';
+import { Button, Chip, Confirm, Field, Section, Stepper, Txt } from '../components/ui';
 import { rmsDb, thresholdFromSensitivity } from '../detection/levels';
 import { useDetector } from '../detection/useDetector';
 import { useMicSamples } from '../detection/useMicSamples';
@@ -34,11 +35,14 @@ const GROUPS: SettingsSection[] = ['general', 'practice', 'data', 'help'];
 
 /** Ajustes: un índice con cuatro apartados; cada uno se abre en su propia pantalla y se cierra con «Atrás». */
 export function Settings({ section }: { section?: SettingsSection }) {
-  const { t, settings, sessions, updateSettings, importSessions, instr } = useStore();
+  const { t, settings, sessions, updateSettings, updateSession, importSessions, instr } = useStore();
   const { back, push } = useNav();
   const [adding, setAdding] = useState(false);
   const [custom, setCustom] = useState('');
   const [dataMsg, setDataMsg] = useState('');
+  const [withAudio, setWithAudio] = useState(false);
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const [, refresh] = useState(0);
   const [reminderMsg, setReminderMsg] = useState('');
 
   const addInstrument = (k: string) => {
@@ -56,7 +60,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
 
   const exportData = async () => {
     try {
-      await exportBackup(settings, sessions);
+      await exportBackup(settings, sessions, withAudio);
       setDataMsg(t.settings.exported);
     } catch (e) {
       console.warn('Flow: export failed', e);
@@ -352,6 +356,17 @@ export function Settings({ section }: { section?: SettingsSection }) {
         <>
       <Section title={t.settings.data}>
         <Txt v="muted">{t.settings.privacy}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(3) }}>
+          <Txt style={{ flex: 1 }}>{t.rec.exportWith}</Txt>
+          <Switch
+            value={withAudio}
+            onValueChange={setWithAudio}
+            trackColor={{ true: colors.accent, false: colors.line }}
+            thumbColor={colors.paper}
+            {...({ activeThumbColor: colors.paper } as object)}
+          />
+        </View>
+        {withAudio && <Txt v="small" style={{ marginTop: space(1) }}>{t.rec.exportWarn}</Txt>}
         <Button kind="secondary" label={t.settings.export} onPress={exportData} style={{ marginTop: space(3) }} />
         <Button kind="secondary" label={t.settings.import} onPress={importData} style={{ marginTop: space(3) }} />
         <Txt v="small" style={{ marginTop: space(2) }}>{t.settings.importHint}</Txt>
@@ -361,6 +376,30 @@ export function Settings({ section }: { section?: SettingsSection }) {
         <Pressable onPress={() => push({ name: 'privacy' })} hitSlop={8} accessibilityRole="button" style={{ marginTop: space(4), minHeight: 44, justifyContent: 'center' }}>
           <Txt style={{ textDecorationLine: 'underline' }}>{t.settings.privacyPolicy}</Txt>
         </Pressable>
+      </Section>
+
+      <Section title={t.rec.title}>
+        <Txt v="muted">{t.rec.keepLabel}</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
+          {[7, 30, 90, 0].map((d) => (
+            <Chip key={d} label={d ? t.rec.days(d) : t.rec.forever} selected={settings.recordings.keepDays === d} onPress={() => updateSettings({ recordings: { keepDays: d } })} />
+          ))}
+        </View>
+        <Txt v="small" style={{ marginTop: space(2) }}>{t.rec.keepHint}</Txt>
+        <Txt style={{ marginTop: space(4) }}>{t.rec.space((recordingsSize() / 1048576).toFixed(1), sessions.reduce((a, s) => a + (s.recordings?.length ?? 0), 0))}</Txt>
+        {confirmWipe ? (
+          <Confirm text={t.rec.wipeConfirm} yes={t.delete} no={t.cancel} onNo={() => setConfirmWipe(false)} onYes={() => {
+            sessions.forEach((s) => {
+              if (!s.recordings?.length) return;
+              s.recordings.forEach((r) => deleteRecording(r.id));
+              updateSession({ ...s, recordings: [] });
+            });
+            setConfirmWipe(false);
+            refresh((n) => n + 1);
+          }} />
+        ) : (
+          <Button kind="ghost" label={t.rec.wipe} onPress={() => setConfirmWipe(true)} style={{ marginTop: space(2), alignSelf: 'flex-start' }} />
+        )}
       </Section>
 
         </>

@@ -18,7 +18,20 @@ export interface Session {
   pieces?: string[];
   /** Etiquetas: claves predefinidas (technique, scales…) o texto libre. */
   tags?: string[];
+  /** Fragmentos grabados durante la sesión (los archivos .mp3 se guardan solo en el dispositivo). */
+  recordings?: Recording[];
   createdAt: string;
+}
+
+export interface Recording {
+  id: string;
+  /** Nombre que se usa también para el archivo .mp3 al compartirlo o descargarlo. */
+  name: string;
+  createdAt: string;
+  durationSec: number;
+  size: number;
+  /** Las marcadas con estrella no se borran solas. */
+  starred?: boolean;
 }
 
 export interface Settings {
@@ -44,6 +57,8 @@ export interface Settings {
     /** Instrumentos Bluetooth MIDI enlazados (Android). */
     bluetooth: { id: string; name: string }[];
   };
+  /** Grabaciones: días que se guardan (0 = siempre). Las marcadas con estrella no se borran. */
+  recordings: { keepDays: number };
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
   /** Último tempo y compás del metrónomo, y La de referencia del afinador. */
@@ -76,4 +91,6 @@ export interface ActiveSession {
   runningSince: number | null;
   /** Automático: último instante en que se oyó tocar dentro del tramo actual. */
   lastSoundAt?: number | null;
+  /** Tomas grabadas en esta sesión. */
+  recordings?: Recording[];
 }

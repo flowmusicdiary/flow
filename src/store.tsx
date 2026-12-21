@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { deleteRecording } from './recording/files';
 import { updateHomeWidget } from './widget/update';
 import { getLocales } from 'expo-localization';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -29,6 +30,7 @@ const defaultSettings = (): Settings => ({
   defaultMode: 'counter',
   detection: { source: 'audio', sensitivity: 50, graceSec: 4, ignoreSpeech: true, bluetooth: [] },
   micNoticeSeen: false,
+  recordings: { keepDays: 30 },
   tools: { bpm: 80, beats: 4, a4: 440, tunerTolerance: 5, droneNote: 9, droneOctave: 3, droneTimbre: 'organ', droneVolume: 0.6 },
 });
 
@@ -70,9 +72,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const saved = JSON.parse(s);
           const d = defaultSettings();
           // Los ajustes nuevos toman su valor por defecto si el guardado no los tiene.
-          setSettings({ ...d, ...saved, detection: { ...d.detection, ...saved.detection }, tools: { ...d.tools, ...saved.tools } });
+          setSettings({ ...d, ...saved, detection: { ...d.detection, ...saved.detection }, tools: { ...d.tools, ...saved.tools }, recordings: { ...d.recordings, ...saved.recordings } });
         }
-        if (ss) setSessions(JSON.parse(ss));
+        if (ss) {
+          // Borrado automático de grabaciones antiguas (salvo las marcadas con estrella).
+          const keep = s ? JSON.parse(s).recordings?.keepDays ?? 30 : 30;
+          const { sessions: list, changed } = pruneRecordings(JSON.parse(ss), keep);
+          setSessions(list);
+          if (changed) persist(KEYS.sessions, list);
+        }
         if (a) setActiveState(normalizeActive(JSON.parse(a)));
       } catch (e) {
         console.warn('Flow: could not load data', e);
@@ -103,7 +111,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addSession = useCallback((s: Session) => writeSessions((p) => [...p, s]), []);
   const updateSession = useCallback((s: Session) => writeSessions((p) => p.map((x) => (x.id === s.id ? s : x))), []);
-  const deleteSession = useCallback((id: string) => writeSessions((p) => p.filter((x) => x.id !== id)), []);
+  const deleteSession = useCallback((id: string) => writeSessions((p) => {
+    p.find((x) => x.id === id)?.recordings?.forEach((r) => deleteRecording(r.id));
+    return p.filter((x) => x.id !== id);
+  }), []);
   const importSessions = useCallback((incoming: Session[]) => {
     const known = new Set(sessions.map((s) => s.id));
     const fresh = incoming.filter((s) => !known.has(s.id));
@@ -160,4 +171,20 @@ export function elapsedMs(a: ActiveSession, now = Date.now()) {
   // En Automático solo cuenta hasta el último sonido: el silencio final no suma.
   const end = a.mode === 'auto' ? (a.lastSoundAt ?? a.runningSince) : now;
   return a.accumulatedMs + Math.max(0, end - a.runningSince);
+}
+
+/** Quita las grabaciones con más de `keepDays` días (0 = nunca), salvo las marcadas con estrella, y borra sus archivos. */
+export function pruneRecordings(list: Session[], keepDays: number, now = Date.now()) {
+  if (!keepDays) return { sessions: list, changed: false };
+  const limit = now - keepDays * 86400000;
+  let changed = false;
+  const sessions = list.map((s) => {
+    if (!s.recordings?.length) return s;
+    const keep = s.recordings.filter((r) => r.starred || Date.parse(r.createdAt) >= limit);
+    if (keep.length === s.recordings.length) return s;
+    s.recordings.filter((r) => !keep.includes(r)).forEach((r) => deleteRecording(r.id));
+    changed = true;
+    return { ...s, recordings: keep };
+  });
+  return { sessions, changed };
 }

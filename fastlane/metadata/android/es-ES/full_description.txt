@@ -14,6 +14,7 @@ HERRAMIENTAS DENTRO DE LA SESIÓN
 • Metrónomo con compás y «marcar con toques».
 • Afinador preciso de La0 a Do8, con La de referencia y margen ajustables.
 • Bordón (drone) para trabajar la afinación.
+• Grabar fragmentos en .mp3 para escucharte, renombrarlos y compartirlos. Se guardan solo en tu móvil y se borran solos pasado el tiempo que elijas.
 
 TU PROGRESO
 • Historial semanal y mensual con calendario.

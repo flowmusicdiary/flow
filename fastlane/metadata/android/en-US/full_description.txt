@@ -14,6 +14,7 @@ TOOLS INSIDE THE SESSION
 • Metronome with time signatures and tap tempo.
 • Accurate tuner from A0 to C8, with adjustable reference pitch and margin.
 • Drone to work on intonation.
+• Record takes as .mp3 to listen back, rename and share them. They stay on your phone and are deleted automatically after the time you choose.
 
 YOUR PROGRESS
 • Weekly and monthly history with a calendar.

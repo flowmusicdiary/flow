@@ -57,3 +57,28 @@ export function GearIcon(p: P) {
     </Svg>
   );
 }
+
+/** Reproducir. */
+export function PlayIcon(p: P) {
+  return (<Svg {...base(p)}><Path d="M8 5.5v13l10.5-6.5z" /></Svg>);
+}
+/** Pausa. */
+export function PauseIcon(p: P) {
+  return (<Svg {...base(p)}><Line x1={9} y1={6} x2={9} y2={18} /><Line x1={15} y1={6} x2={15} y2={18} /></Svg>);
+}
+/** Estrella (rellena si `filled`). */
+export function StarIcon(p: P & { filled?: boolean }) {
+  return (
+    <Svg {...base(p)}>
+      <Path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z" fill={p.filled ? (p.color ?? colors.accent) : 'none'} />
+    </Svg>
+  );
+}
+/** Compartir o descargar. */
+export function ShareIcon(p: P) {
+  return (<Svg {...base(p)}><Path d="M12 3.5v11" /><Path d="M8 7.5l4-4 4 4" /><Path d="M5.5 12.5v6.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-6.5" /></Svg>);
+}
+/** Papelera. */
+export function TrashIcon(p: P) {
+  return (<Svg {...base(p)}><Path d="M4.5 7h15" /><Path d="M9.5 7V4.5h5V7" /><Path d="M6.5 7l1 13h9l1-13" /></Svg>);
+}

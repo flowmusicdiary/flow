@@ -2,3 +2,4 @@
 • Margen de «Afinado» ajustable en el afinador
 • Nuevo logo e icono claro u oscuro
 • Bordón (drone) dentro de la sesión
+• Grabar fragmentos en .mp3 dentro de la sesión
