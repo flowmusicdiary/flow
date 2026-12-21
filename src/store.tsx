@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { updateHomeWidget } from './widget/update';
 import { getLocales } from 'expo-localization';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { dictionaries, Dict, instrumentLabel, tagLabel } from './i18n';
@@ -114,6 +115,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setActiveState(a);
     if (save) persist(KEYS.active, a);
   }, []);
+
+  // Mantiene al día el widget de la pantalla de inicio (Android).
+  useEffect(() => {
+    if (ready) updateHomeWidget(sessions, settings.language, settings.goal);
+  }, [ready, sessions, settings.language, settings.goal]);
 
   const value = useMemo<Store>(() => {
     const lang = settings.language;

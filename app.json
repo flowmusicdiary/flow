@@ -54,7 +54,29 @@
         }
       ],
       "./plugins/withIconChoice",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/BricolageGrotesque.ttf",
+            "./assets/fonts/BricolageGrotesqueSemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "FlowToday",
+              "label": "Flow",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "description": "Practice today, streak and goal",
+              "previewImage": "./assets/widget-preview/flow-today.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",
