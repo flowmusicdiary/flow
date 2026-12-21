@@ -47,7 +47,7 @@ export const fr: Dict = {
     dndShort: 'Active Ne pas déranger pour que rien ne t’interrompe.',
   },
   session: {
-    running: 'En pratique',
+    running: 'Séance en cours',
     paused: 'En pause',
     pause: 'Pause',
     resume: 'Reprendre',
@@ -164,7 +164,7 @@ export const fr: Dict = {
     groups: {
       general: { title: 'Général', desc: 'Langue, apparence et instruments' },
       practice: { title: 'Pratique', desc: 'Mode Automatique, objectif et concentration' },
-      data: { title: 'Données et confidentialité', desc: 'Export, import et politique de confidentialité' },
+      data: { title: 'Données et confidentialité', desc: 'Sauvegarde automatique, export, import et confidentialité' },
       help: { title: 'À propos de Flow et aide', desc: 'Ce qu’est Flow, contact et dons' },
     },
     language: 'Langue',

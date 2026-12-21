@@ -3,7 +3,7 @@ import type { Dict } from '../i18n';
 export const ko: Dict = {
   tagline: 'Just you and your instrument.',
   taglineSub: 'Register your flow.',
-  tabs: { practice: '연습', history: '기록', progress: '진행' },
+  tabs: { practice: '연습', history: '기록', progress: '통계' },
   back: '뒤로',
   cancel: '취소',
   save: '저장',
@@ -164,7 +164,7 @@ export const ko: Dict = {
     groups: {
       general: { title: '일반', desc: '언어, 화면, 악기' },
       practice: { title: '연습', desc: '자동 모드, 목표, 집중' },
-      data: { title: '데이터 및 개인정보', desc: '내보내기, 가져오기, 개인정보 처리방침' },
+      data: { title: '데이터 및 개인정보', desc: '자동 백업, 내보내기, 가져오기, 개인정보' },
       help: { title: 'Flow 소개 및 도움말', desc: 'Flow 소개, 문의, 후원' },
     },
     language: '언어',
@@ -217,7 +217,7 @@ export const ko: Dict = {
     bluetoothDenied: '악기를 찾으려면 블루투스 권한이 필요합니다.',
     bluetoothHint: '휴대폰의 블루투스 설정에서 페어링하지 말고 여기서 찾으세요. 연습을 시작할 때마다 Flow가 자동으로 연결합니다.',
     pair: '페어링',
-    forget: '삭제',
+    forget: '연결 해제',
     ignoreSpeech: '말소리 무시',
     ignoreSpeechHint: 'Flow는 기기에서 작동하는 AI 모델로 말소리와 음악을 구별하며, 아무것도 녹음하지 않습니다. 연주하지 않을 때의 말소리는 기록되지 않습니다. 노래는 기록됩니다.',
     voiceLoading: '음성 필터 준비 중…',

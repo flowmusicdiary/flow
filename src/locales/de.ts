@@ -47,7 +47,7 @@ export const de: Dict = {
     dndShort: 'Aktiviere „Bitte nicht stören“, damit dich nichts unterbricht.',
   },
   session: {
-    running: 'Am Üben',
+    running: 'Beim Üben',
     paused: 'Pausiert',
     pause: 'Pause',
     resume: 'Fortsetzen',
@@ -164,7 +164,7 @@ export const de: Dict = {
     groups: {
       general: { title: 'Allgemein', desc: 'Sprache, Darstellung und Instrumente' },
       practice: { title: 'Üben', desc: 'Automatischer Modus, Ziel und Konzentration' },
-      data: { title: 'Daten und Datenschutz', desc: 'Export, Import und Datenschutzerklärung' },
+      data: { title: 'Daten und Datenschutz', desc: 'Automatische Sicherung, Export, Import und Datenschutz' },
       help: { title: 'Über Flow und Hilfe', desc: 'Was Flow ist, Kontakt und Spenden' },
     },
     language: 'Sprache',
@@ -176,7 +176,7 @@ export const de: Dict = {
     appIconHint: 'Das Symbol auf deinem Startbildschirm. Die Änderung kann ein paar Sekunden dauern.',
     instruments: 'Instrumente',
     default: 'Standard',
-    makeDefault: 'Als Standard',
+    makeDefault: 'Als Standard festlegen',
     addInstrument: 'Instrument hinzufügen',
     add: 'Hinzufügen',
     remove: 'Entfernen',

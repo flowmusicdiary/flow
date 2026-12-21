@@ -187,7 +187,7 @@ const es = {
     groups: {
       general: { title: 'General', desc: 'Idioma, apariencia e instrumentos' },
       practice: { title: 'Práctica', desc: 'Modo Automático, objetivo y concentración' },
-      data: { title: 'Datos y privacidad', desc: 'Exportar, importar y política de privacidad' },
+      data: { title: 'Datos y privacidad', desc: 'Copia automática, exportar, importar y privacidad' },
       help: { title: 'Sobre Flow y ayuda', desc: 'Qué es Flow, contacto y donaciones' },
     },
     language: 'Idioma',
@@ -499,7 +499,7 @@ const en: Dict = {
     groups: {
       general: { title: 'General', desc: 'Language, appearance and instruments' },
       practice: { title: 'Practice', desc: 'Automatic mode, goal and focus' },
-      data: { title: 'Data and privacy', desc: 'Export, import and privacy policy' },
+      data: { title: 'Data and privacy', desc: 'Automatic backup, export, import and privacy' },
       help: { title: 'About Flow and help', desc: 'What Flow is, contact and donations' },
     },
     language: 'Language',
