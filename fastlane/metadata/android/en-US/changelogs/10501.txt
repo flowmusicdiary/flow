@@ -1,0 +1,7 @@
+• Voice filter fixed in the installed app, and short noises no longer count
+• Metronome without hiccups or dropouts, with better sounds
+• Warmer drone without clicks
+• More reliable tuner on very low and very high notes
+• Playback bar and goal reached with Flow's wave
+• The widget updates during a session
+• "System" icon option and Italian language

@@ -27,7 +27,7 @@ Flow는 무료이자 비영리, 오픈 소스 음악 연습 기록 앱입니다.
 • 매일 연습 알림.
 • 오늘의 연습 시간과 연속 기록을 보여주는 위젯.
 
-라이트·다크 모드, 7개 언어, JSON 데이터 내보내기.
+라이트·다크 모드, 8개 언어, JSON 데이터 내보내기.
 
 오픈 소스 (MIT): https://github.com/flowmusicdiary/flow
 문의: flow@demiguel.music

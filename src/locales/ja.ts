@@ -93,6 +93,7 @@ export const ja: Dict = {
     continueIn: '次のモードで続ける：',
     keepOpen: '演奏中は Flow を画面に表示したままにしてください。',
     lockOk: '画面をロックしても大丈夫です。Flow は聞き続けます。',
+    lockCounter: '画面をロックしても大丈夫です。時間は進み続けます。',
     bgListening: '練習を聞いています。タップして戻る。',
     bgMidi: 'MIDI 楽器を受信しています。タップして戻る。',
   },

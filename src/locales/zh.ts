@@ -93,6 +93,7 @@ export const zh: Dict = {
     continueIn: '切换为',
     keepOpen: '演奏时请让 Flow 保持在屏幕上。',
     lockOk: '可以锁屏：Flow 会继续聆听。',
+    lockCounter: '可以锁屏：时间会继续计算。',
     bgListening: '正在聆听你的练习。点按返回。',
     bgMidi: '正在接收你的 MIDI 乐器。点按返回。',
   },

@@ -1,0 +1,7 @@
+• Filtro de voz arreglado en la app instalada, y ruidos sueltos que ya no cuentan
+• Metrónomo sin tirones ni silencios, con mejores sonidos
+• Bordón más cálido y sin chasquidos
+• Afinador más fiable en las notas muy graves y muy agudas
+• Barra de reproducción y objetivo cumplido con la onda de Flow
+• El widget avanza durante la sesión
+• Icono «Sistema» e idioma italiano

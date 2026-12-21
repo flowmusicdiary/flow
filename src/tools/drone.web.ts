@@ -1,17 +1,17 @@
-import { Drone, DroneTimbre, TIMBRES } from './droneTone';
+import { Drone, DroneTimbre, droneSamples } from './droneTone';
 
 /** Bordón en el navegador: osciladores de Web Audio con entrada y salida suaves. */
 export function createDrone(): Drone {
   let ctx: AudioContext | null = null;
   let out: GainNode | null = null;
-  let oscs: OscillatorNode[] = [];
+  let srcs: AudioScheduledSourceNode[] = [];
 
   const stop = () => {
     if (!ctx || !out) return;
-    const c = ctx, g = out, o = oscs;
+    const c = ctx, g = out, o = srcs;
     g.gain.setTargetAtTime(0, c.currentTime, 0.08);
     setTimeout(() => { o.forEach((x) => { try { x.stop(); } catch { /* ya parado */ } }); c.close().catch(() => {}); }, 400);
-    ctx = null; out = null; oscs = [];
+    ctx = null; out = null; srcs = [];
   };
 
   return {
@@ -21,18 +21,17 @@ export function createDrone(): Drone {
       const g = c.createGain();
       g.gain.value = 0;
       g.connect(c.destination);
-      const harmonics = TIMBRES[timbre];
-      const total = harmonics.reduce((a, b) => a + b, 0);
-      oscs = harmonics.map((amp, i) => {
-        const o = c.createOscillator();
-        const h = c.createGain();
-        o.frequency.value = freq * (i + 1);
-        h.gain.value = amp / total;
-        o.connect(h).connect(g);
-        o.start();
-        return o;
-      });
-      g.gain.setTargetAtTime(0.5 * volume, c.currentTime, 0.15);
+      // El mismo bucle que en el móvil, para que suene igual en los dos sitios.
+      const { samples } = droneSamples(freq, timbre, c.sampleRate);
+      const buf = c.createBuffer(1, samples.length, c.sampleRate);
+      buf.copyToChannel(samples, 0);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(g);
+      src.start();
+      srcs = [src];
+      g.gain.setTargetAtTime(0.8 * volume, c.currentTime, 0.15);
       ctx = c; out = g;
     },
     stop,

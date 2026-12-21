@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Pressable, Switch, View } from 'react-native';
+import { Appearance, Linking, Pressable, Switch, View } from 'react-native';
 import { exportBackup, pickBackup } from '../backup';
 import { deleteRecording, recordingsSize } from '../recording/files';
 import { useToast } from '../components/motion';
@@ -475,16 +475,17 @@ export function Settings({ section }: { section?: SettingsSection }) {
 
 /** Android no cambia el icono de inicio con el modo oscuro: aquí se elige a mano. */
 function AppIconChoice() {
-  const { t } = useStore();
-  const [icon, setIcon] = React.useState<'light' | 'dark'>(() => getAppIcon());
-  const choose = (v: 'light' | 'dark') => {
-    setIcon(v);
-    setAppIcon(v);
+  const { t, settings, updateSettings } = useStore();
+  const icon = settings.appIcon ?? getAppIcon();
+  const choose = (v: 'system' | 'light' | 'dark') => {
+    updateSettings({ appIcon: v });
+    setAppIcon(v === 'system' ? (Appearance.getColorScheme() === 'dark' ? 'dark' : 'light') : v);
   };
   return (
     <View style={{ marginTop: space(4) }}>
       <Txt v="label">{t.settings.appIcon}</Txt>
-      <View style={{ flexDirection: 'row', gap: space(2), marginTop: space(2) }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
+        <Chip label={t.settings.themeSystem} selected={icon === 'system'} onPress={() => choose('system')} />
         <Chip label={t.settings.themeLight} selected={icon === 'light'} onPress={() => choose('light')} />
         <Chip label={t.settings.themeDark} selected={icon === 'dark'} onPress={() => choose('dark')} />
       </View>

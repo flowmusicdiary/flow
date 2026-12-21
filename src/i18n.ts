@@ -4,6 +4,7 @@ import { fr, frInstruments, frTags } from './locales/fr';
 import { ja, jaInstruments, jaTags } from './locales/ja';
 import { ko, koInstruments, koTags } from './locales/ko';
 import { zh, zhInstruments, zhTags } from './locales/zh';
+import { it, itInstruments, itTags } from './locales/it';
 
 /** Idiomas de Flow, cada uno con su nombre en su propio idioma. */
 export const LANGUAGES: { code: Lang; label: string }[] = [
@@ -11,6 +12,7 @@ export const LANGUAGES: { code: Lang; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'de', label: 'Deutsch' },
   { code: 'fr', label: 'Français' },
+  { code: 'it', label: 'Italiano' },
   { code: 'ja', label: '日本語' },
   { code: 'ko', label: '한국어' },
   { code: 'zh', label: '中文（简体）' },
@@ -114,6 +116,7 @@ const es = {
     continueIn: 'Seguir en',
     keepOpen: 'Deja Flow abierto en pantalla mientras tocas.',
     lockOk: 'Puedes bloquear la pantalla: Flow sigue escuchando.',
+    lockCounter: 'Puedes bloquear la pantalla: el tiempo sigue contando.',
     bgListening: 'Escuchando tu práctica. Toca para volver.',
     bgMidi: 'Recibiendo tu instrumento MIDI. Toca para volver.',
   },
@@ -412,6 +415,7 @@ const en: Dict = {
     continueIn: 'Continue in',
     keepOpen: 'Keep Flow open on screen while you play.',
     lockOk: 'You can lock the screen: Flow keeps listening.',
+    lockCounter: 'You can lock the screen: the time keeps counting.',
     bgListening: 'Listening to your practice. Tap to return.',
     bgMidi: 'Receiving your MIDI instrument. Tap to return.',
   },
@@ -615,7 +619,7 @@ const en: Dict = {
   },
 };
 
-export const dictionaries: Record<Lang, Dict> = { es, en, de, fr, ja, ko, zh };
+export const dictionaries: Record<Lang, Dict> = { es, en, de, fr, ja, ko, zh, it };
 export type { Dict };
 
 const instrumentNames: Record<Lang, Record<string, string>> = {
@@ -629,14 +633,14 @@ const instrumentNames: Record<Lang, Record<string, string>> = {
     bass: 'Double bass / bass', voice: 'Voice', flute: 'Flute', clarinet: 'Clarinet', sax: 'Saxophone',
     trumpet: 'Trumpet', trombone: 'Trombone', drums: 'Drums', organ: 'Organ',
   },
-  de: deInstruments, fr: frInstruments, ja: jaInstruments, ko: koInstruments, zh: zhInstruments,
+  de: deInstruments, fr: frInstruments, ja: jaInstruments, ko: koInstruments, zh: zhInstruments, it: itInstruments,
 };
 
 export const TAG_KEYS = ['repertoire', 'technique', 'scales', 'sightreading', 'improvisation', 'theory', 'ear'] as const;
 const tagNames: Record<Lang, Record<string, string>> = {
   es: { repertoire: 'Repertorio', technique: 'Técnica', scales: 'Escalas', sightreading: 'Lectura a vista', improvisation: 'Improvisación', theory: 'Teoría', ear: 'Oído' },
   en: { repertoire: 'Repertoire', technique: 'Technique', scales: 'Scales', sightreading: 'Sight-reading', improvisation: 'Improvisation', theory: 'Theory', ear: 'Ear training' },
-  de: deTags, fr: frTags, ja: jaTags, ko: koTags, zh: zhTags,
+  de: deTags, fr: frTags, ja: jaTags, ko: koTags, zh: zhTags, it: itTags,
 };
 export const tagLabel = (key: string, lang: Lang) => tagNames[lang][key] ?? key;
 

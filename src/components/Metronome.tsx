@@ -24,8 +24,11 @@ export function MetronomePanel() {
   const taps = useRef<number[]>([]);
 
   useEffect(() => () => engine.current?.stop(), []);
+  // Espera a que dejes de mover el tempo para no rehacer el sonido en cada paso.
   useEffect(() => {
-    if (running) engine.current?.setTempo(bpm, beats);
+    if (!running) return;
+    const id = setTimeout(() => engine.current?.setTempo(bpm, beats), 250);
+    return () => clearTimeout(id);
   }, [bpm, beats, running]);
 
   const save = (b: number, n: number) => updateSettings({ tools: { ...settings.tools, bpm: b, beats: n } });

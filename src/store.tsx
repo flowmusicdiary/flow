@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deleteRecording } from './recording/files';
 import { updateHomeWidget } from './widget/update';
 import { getLocales } from 'expo-localization';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Appearance, AppState } from 'react-native';
+import { getAppIcon, setAppIcon } from './system';
 import { dictionaries, Dict, instrumentLabel, tagLabel } from './i18n';
 import { ActiveSession, Lang, Session, Settings } from './types';
 
@@ -11,7 +13,7 @@ const KEYS = { settings: 'flow.settings.v1', sessions: 'flow.sessions.v1', activ
 function deviceLang(): Lang {
   try {
     const code = getLocales()[0]?.languageCode ?? 'en';
-    return (['es', 'en', 'de', 'fr', 'ja', 'ko', 'zh'] as Lang[]).includes(code as Lang) ? (code as Lang) : 'en';
+    return (['es', 'en', 'de', 'fr', 'ja', 'ko', 'zh', 'it'] as Lang[]).includes(code as Lang) ? (code as Lang) : 'en';
   } catch {
     return 'es';
   }
@@ -128,9 +130,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Mantiene al día el widget de la pantalla de inicio (Android).
+  // Icono «Sistema» (Android): al salir de la app se pone el icono del modo claro u oscuro actual.
   useEffect(() => {
-    if (ready) updateHomeWidget(sessions, settings.language, settings.goal);
-  }, [ready, sessions, settings.language, settings.goal]);
+    if (settings.appIcon !== 'system') return;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') return;
+      const want = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+      if (getAppIcon() !== want) setAppIcon(want);
+    });
+    return () => sub.remove();
+  }, [settings.appIcon]);
+
+  // Durante una sesión se repinta cada minuto y al salir de la app, para que la barra avance.
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  useEffect(() => {
+    if (!ready) return;
+    const paint = () => updateHomeWidget(sessions, settings.language, settings.goal, activeRef.current);
+    paint();
+    if (!active) return;
+    const id = setInterval(paint, 60000);
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') paint(); });
+    return () => { clearInterval(id); sub.remove(); };
+  }, [ready, sessions, settings.language, settings.goal, !!active]);
 
   const value = useMemo<Store>(() => {
     const lang = settings.language;

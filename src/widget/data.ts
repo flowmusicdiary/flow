@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { goalProgress } from '../goals';
 import { dictionaries } from '../i18n';
 import { addDays, dayKey, formatDuration, sameDay, startOfDay } from '../time';
-import { Goal, Lang, Session } from '../types';
+import { ActiveSession, Goal, Lang, Session } from '../types';
 
 export type WidgetData = {
   todayLabel: string;
@@ -13,8 +13,19 @@ export type WidgetData = {
   goalReached: boolean;
 };
 
-/** Calcula lo que muestra el widget: tiempo de hoy, racha y objetivo. */
-export function widgetData(sessions: Session[], lang: Lang, goal: Goal | null, now = new Date()): WidgetData {
+/** Segundos que lleva la sesión en curso (igual que en la app). */
+function activeSec(a: ActiveSession, now: number) {
+  if (!a.runningSince) return Math.floor(a.accumulatedMs / 1000);
+  const end = a.mode === 'auto' ? (a.lastSoundAt ?? a.runningSince) : now;
+  return Math.floor((a.accumulatedMs + Math.max(0, end - a.runningSince)) / 1000);
+}
+
+/** Calcula lo que muestra el widget: tiempo de hoy, racha y objetivo (incluida la sesión en curso). */
+export function widgetData(saved: Session[], lang: Lang, goal: Goal | null, now = new Date(), active?: ActiveSession | null): WidgetData {
+  const live = active ? activeSec(active, now.getTime()) : 0;
+  const sessions = live > 0 && active
+    ? [...saved, { id: 'live', instrument: active.instrument, startedAt: active.startedAt, durationSec: live } as Session]
+    : saved;
   const t = dictionaries[lang] ?? dictionaries.en;
   const todaySec = sessions.filter((s) => sameDay(new Date(s.startedAt), now)).reduce((a, s) => a + s.durationSec, 0);
   const days = new Set(sessions.map((s) => dayKey(new Date(s.startedAt))));
@@ -35,8 +46,9 @@ export function widgetData(sessions: Session[], lang: Lang, goal: Goal | null, n
 
 /** Lee los datos guardados por la app (el widget se pinta aunque la app esté cerrada). */
 export async function loadWidgetData(): Promise<WidgetData> {
-  const [rawS, rawSess] = await Promise.all([AsyncStorage.getItem('flow.settings.v1'), AsyncStorage.getItem('flow.sessions.v1')]);
+  const [rawS, rawSess, rawA] = await Promise.all([AsyncStorage.getItem('flow.settings.v1'), AsyncStorage.getItem('flow.sessions.v1'), AsyncStorage.getItem('flow.active.v1')]);
   const settings = rawS ? JSON.parse(rawS) : {};
   const sessions: Session[] = rawSess ? JSON.parse(rawSess) : [];
-  return widgetData(sessions, (settings.language as Lang) ?? 'en', settings.goal ?? null);
+  const active: ActiveSession | null = rawA ? JSON.parse(rawA) : null;
+  return widgetData(sessions, (settings.language as Lang) ?? 'en', settings.goal ?? null, new Date(), active);
 }

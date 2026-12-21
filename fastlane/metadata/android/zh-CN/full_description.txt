@@ -27,7 +27,7 @@ Flow 是一款免费、非营利、开源的音乐练习记录应用。没有广
 • 每日练习提醒。
 • 显示今日练习时间和连续天数的桌面小组件。
 
-浅色与深色模式、7 种语言,支持以 JSON 导出数据。
+浅色与深色模式、8 种语言,支持以 JSON 导出数据。
 
 开源(MIT):https://github.com/flowmusicdiary/flow
 联系方式:flow@demiguel.music

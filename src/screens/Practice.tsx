@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
 import { Button, Chip, ProgressBar, Section, Sheet, Txt } from '../components/ui';
 import { goalProgress } from '../goals';
-import { InkWave, useToast } from '../components/motion';
+import { useToast } from '../components/motion';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { LiveMode } from '../types';
@@ -125,8 +125,7 @@ function GoalLine() {
         <Txt v="small">{goal.period === 'day' ? t.practice.goalToday : t.practice.goalWeek}</Txt>
         <Txt v="small">{g.reached ? t.practice.goalDone : `${formatDuration(g.done)} / ${formatDuration(g.target)}`}</Txt>
       </View>
-      <ProgressBar ratio={g.ratio} />
-      {g.reached && <View style={{ alignItems: 'flex-end', marginTop: 2 }}><InkWave key={celebrate} width={celebrate ? 140 : 96} /></View>}
+      <ProgressBar ratio={g.ratio} celebrate={celebrate} />
     </View>
   );
 }

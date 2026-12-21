@@ -93,6 +93,7 @@ export const ko: Dict = {
     continueIn: '다음 모드로 계속:',
     keepOpen: '연주하는 동안 Flow를 화면에 켜 두세요.',
     lockOk: '화면을 잠가도 됩니다. Flow는 계속 듣습니다.',
+    lockCounter: '화면을 잠가도 됩니다. 시간은 계속 흐릅니다.',
     bgListening: '연습을 듣고 있습니다. 탭하여 돌아가기.',
     bgMidi: 'MIDI 악기 신호를 받고 있습니다. 탭하여 돌아가기.',
   },

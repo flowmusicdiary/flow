@@ -26,7 +26,7 @@ Run lint and typecheck before declaring any task done.
 ## Navigation & Routing
 
 - Flow uses a small hand-written navigator (`src/nav.tsx`), not Expo Router: three fixed tabs (Practice, History, Progress) plus a stack of full-screen pages closed with "Back" (and Android's back button). Keep navigation this simple; tools such as metronome/tuner live inside an active session, and "About Flow" is shown inside the "About Flow and help" section of Settings.
-- All user-facing text goes through `src/i18n.ts` (es, en) and `src/locales/*.ts` (de, fr, ja, ko, zh). Add every new key in all 7 languages.
+- All user-facing text goes through `src/i18n.ts` (es, en) and `src/locales/*.ts` (de, fr, it, ja, ko, zh). Add every new key in all 8 languages.
 - Store listing texts and screenshots live in `fastlane/metadata/android/<locale>/` (used by F-Droid and Google Play).
 
 ## Building with EAS

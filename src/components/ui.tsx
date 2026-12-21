@@ -1,8 +1,8 @@
 import Slider from '@react-native-community/slider';
-import React from 'react';
-import { Animated, Modal, Pressable, Text, TextInput, TextProps, TextInputProps, View, ViewStyle, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Modal, Platform, Pressable, Text, TextInput, TextProps, TextInputProps, View, ViewStyle, StyleSheet } from 'react-native';
 import { colors, fonts, radius, space, themed } from '../theme';
-import { GrowBar, useReducedMotion } from './motion';
+import { GrowBar, useReducedMotion, WaveLine } from './motion';
 import { Mode } from '../types';
 import { useStore } from '../store';
 
@@ -195,10 +195,28 @@ const stp = themed(() => StyleSheet.create({
 }));
 
 /** Barra de progreso fina, como un subrayado de tinta. */
-export function ProgressBar({ ratio }: { ratio: number }) {
+export function ProgressBar({ ratio, celebrate = 0 }: { ratio: number; celebrate?: number }) {
+  const [w, setW] = useState(0);
+  const wave = useRef(new Animated.Value(0)).current;
+  // Al cumplir el objetivo, la barra se convierte un momento en la onda de tinta y vuelve.
+  useEffect(() => {
+    if (!celebrate) return;
+    Animated.sequence([
+      Animated.timing(wave, { toValue: 1, duration: 350, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+      Animated.delay(1800),
+      Animated.timing(wave, { toValue: 0, duration: 450, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+    ]).start();
+  }, [celebrate, wave]);
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden', marginTop: space(2) }}>
-      <GrowBar horizontal style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 4 }} />
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ marginTop: space(2), height: 14, justifyContent: 'center' }}>
+      <Animated.View style={{ height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden', opacity: wave.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
+        <GrowBar horizontal style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 4 }} />
+      </Animated.View>
+      {celebrate > 0 && (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: wave }}>
+          <WaveLine ratio={ratio} moving width={w} height={14} amp={4} stroke={3} />
+        </Animated.View>
+      )}
     </View>
   );
 }

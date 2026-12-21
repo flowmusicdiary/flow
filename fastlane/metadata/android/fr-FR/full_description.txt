@@ -27,7 +27,7 @@ CONCENTRATION
 • Rappel quotidien pour pratiquer.
 • Widget avec le temps du jour et ta série.
 
-Mode clair et sombre, 7 langues et export de tes données en JSON.
+Mode clair et sombre, 8 langues et export de tes données en JSON.
 
 Open source (MIT) : https://github.com/flowmusicdiary/flow
 Contact : flow@demiguel.music

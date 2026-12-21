@@ -130,6 +130,52 @@ export function InkWave({ width = 120 }: { width?: number }) {
   );
 }
 
+/* ---------- Onda de tinta como barra ---------- */
+
+const WAVE_LEN = 22;
+function wavePath(width: number, h: number, amp: number) {
+  let d = '';
+  for (let x = 0; x <= width; x += 2) d += `${x === 0 ? 'M' : 'L'}${x} ${(h / 2 + Math.sin((x / WAVE_LEN) * Math.PI * 2) * amp).toFixed(2)}`;
+  return d;
+}
+
+/**
+ * Onda de tinta como la de la pantalla de entrada. La parte hecha va en color y la onda
+ * avanza despacio mientras `moving` es true.
+ */
+export function WaveLine({ ratio, moving, width, height = 12, amp = 3, stroke = 2 }: { ratio: number; moving: boolean; width: number; height?: number; amp?: number; stroke?: number }) {
+  const reduce = useReducedMotion();
+  const shift = useRef(new Animated.Value(0)).current;
+  const fill = useRef(new Animated.Value(ratio)).current;
+  useEffect(() => {
+    const to = Math.min(1, Math.max(0, ratio));
+    if (reduce) fill.setValue(to);
+    else Animated.timing(fill, { toValue: to, duration: 240, easing: Easing.linear, useNativeDriver: false }).start();
+  }, [ratio, reduce, fill]);
+  useEffect(() => {
+    if (!moving || reduce) return;
+    const loop = Animated.loop(Animated.timing(shift, { toValue: 1, duration: 1400, easing: Easing.linear, useNativeDriver: native }));
+    loop.start();
+    return () => loop.stop();
+  }, [moving, reduce, shift]);
+  if (!width) return <View style={{ height }} />;
+  const d = wavePath(width + WAVE_LEN, height, amp);
+  const tx = shift.interpolate({ inputRange: [0, 1], outputRange: [-WAVE_LEN, 0] });
+  const layer = (color: string) => (
+    <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }] }}>
+      <Svg width={width + WAVE_LEN} height={height}><Path d={d} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" /></Svg>
+    </Animated.View>
+  );
+  return (
+    <View style={{ width, height, overflow: 'hidden' }}>
+      {layer(colors.line)}
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, height, overflow: 'hidden', width: fill.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) }}>
+        {layer(colors.accent)}
+      </Animated.View>
+    </View>
+  );
+}
+
 /* ---------- Aviso breve («Sesión guardada») ---------- */
 
 const ToastCtx = createContext<(text: string) => void>(() => {});

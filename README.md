@@ -26,7 +26,7 @@ Flow es una app gratuita, sin ánimo de lucro y de código abierto para registra
 - **Piezas y etiquetas** en cada sesión, con el tiempo acumulado por obra y por etiqueta.
 - **Historial** con vista semanal y mensual (hasta 2099), detalle, edición y borrado de sesiones.
 - **Progreso**: rachas, totales, tiempo por semana, evolución de la puntuación, mapa de calor del último año y tiempo por instrumento, obra y etiqueta.
-- Siete idiomas: español, inglés, alemán, francés, japonés, coreano y chino.
+- Ocho idiomas: español, inglés, alemán, francés, italiano, japonés, coreano y chino.
 - No molestar: recordatorio o, en Android, activación automática durante la sesión.
 - Objetivos diarios o semanales de tiempo, con su barra de progreso.
 - Recordatorio diario para practicar (notificación local).
@@ -50,7 +50,7 @@ Para desarrolladores: `npm install` y `npx expo start` (las funciones nativas co
 App.tsx               navegación principal (3 pestañas + pantallas apiladas)
 src/store.tsx         datos guardados en el dispositivo (AsyncStorage)
 src/i18n.ts           textos en español e inglés
-src/locales/          alemán, francés, japonés, coreano y chino
+src/locales/          alemán, francés, italiano, japonés, coreano y chino
 src/theme.ts          colores y tipografía (Bricolage Grotesque)
 src/screens/          pantallas
 src/components/       piezas reutilizables
@@ -88,7 +88,7 @@ Flow is a free, non-profit, open-source app for logging your music practice on A
 - **Pieces and tags** on each session, with accumulated time per piece and per tag.
 - **History** with weekly and monthly views (up to 2099), plus session details, editing and deleting.
 - **Progress**: streaks, totals, time per week, score trend, last-year heatmap and time per instrument, piece and tag.
-- Seven languages: Spanish, English, German, French, Japanese, Korean and Chinese.
+- Eight languages: Spanish, English, German, French, Italian, Japanese, Korean and Chinese.
 - Do Not Disturb: a reminder or, on Android, turned on automatically during the session.
 - Daily or weekly time goals with a progress bar.
 - Daily practice reminder (local notification).
@@ -112,7 +112,7 @@ For developers: `npm install` and `npx expo start` (native features such as MIDI
 App.tsx               main navigation (3 tabs + stacked screens)
 src/store.tsx         data stored on the device (AsyncStorage)
 src/i18n.ts           Spanish and English texts
-src/locales/          German, French, Japanese, Korean and Chinese
+src/locales/          German, French, Italian, Japanese, Korean and Chinese
 src/theme.ts          colours and typography (Bricolage Grotesque)
 src/screens/          screens
 src/components/       reusable pieces

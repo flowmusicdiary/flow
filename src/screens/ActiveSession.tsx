@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { AppState, Platform, ScrollView, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { MetronomePanel } from '../components/Metronome';
 import { BreathingDot, useToast } from '../components/motion';
@@ -26,6 +26,9 @@ import { setDnd, startBackgroundListening, stopBackgroundListening, systemSuppor
  * Sesión en curso, en modo Contador o Automático. Ocupa toda la pantalla (sin pestañas)
  * para no tocar nada por accidente. Para cambiar de modo hay que pausar primero.
  */
+/** Tramos más cortos que esto se descartan en modo Automático. */
+const MIN_SEGMENT_MS = 2000;
+
 export function ActiveSession() {
   useKeepAwake();
   const { t, settings, active, setActive, addSession, instr } = useStore();
@@ -90,8 +93,9 @@ export function ActiveSession() {
   // Con MIDI el micrófono no se usa (salvo para el afinador).
   const mic = useMicSamples((listening && useAudio) || tunerOn || recording, (samples, rate, at) => {
     if (listening && useAudio) {
-      voice.push(samples, rate);
-      det.pushLevel(rmsDb(samples), at);
+      const db = rmsDb(samples);
+      voice.push(samples, rate, db >= thresholdFromSensitivity(settings.detection.sensitivity));
+      det.pushLevel(db, at);
     }
     if (tunerOn) tuner.push(samples, rate);
     if (recording) rec.current.push(samples, rate);
@@ -127,11 +131,14 @@ export function ActiveSession() {
   useEffect(() => {
     const id = setInterval(() => {
       const n = Date.now();
-      setNow(n);
+      // Con la app en segundo plano o la pantalla apagada no hace falta redibujar el reloj.
+      if (AppState.currentState === 'active') setNow(n);
       // Si hay silencio más tiempo que el margen, el tramo se cierra en el último sonido.
       const a = ref.current;
       if (a && a.mode === 'auto' && !a.paused && a.runningSince && a.lastSoundAt && n - a.lastSoundAt > graceMs) {
-        const seg = a.lastSoundAt - a.runningSince;
+        // Un tramo muy corto (un golpe, una frase hablada) no cuenta como práctica.
+        const raw = a.lastSoundAt - a.runningSince;
+        const seg = raw >= MIN_SEGMENT_MS ? raw : 0;
         setActive({ ...a, accumulatedMs: a.accumulatedMs + seg, autoMs: a.autoMs + seg, runningSince: null, lastSoundAt: null });
       }
     }, 250);
@@ -212,6 +219,9 @@ export function ActiveSession() {
             </Txt>
             {systemSupported && <Txt v="small" style={{ marginTop: space(1), textAlign: 'center', color: colors.muted }}>{t.session.lockOk}</Txt>}
           </View>
+        )}
+        {!isAuto && !active.paused && Platform.OS !== 'web' && (
+          <Txt v="small" style={{ marginTop: space(4), textAlign: 'center', color: colors.muted, maxWidth: 320 }}>{t.session.lockCounter}</Txt>
         )}
         {micProblem && (
           <Txt style={{ marginTop: space(4), textAlign: 'center', color: colors.danger }}>

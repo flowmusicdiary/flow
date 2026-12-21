@@ -19,7 +19,7 @@ export function formatDuration(totalSec: number) {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-const LOCALES: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN' };
+const LOCALES: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', it: 'it-IT' };
 const locale = (lang: Lang) => LOCALES[lang] ?? 'en-GB';
 
 export function formatDate(d: Date, lang: Lang) {

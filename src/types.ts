@@ -1,5 +1,5 @@
 export type Mode = 'counter' | 'manual' | 'auto';
-export type Lang = 'es' | 'en' | 'de' | 'fr' | 'ja' | 'ko' | 'zh';
+export type Lang = 'es' | 'en' | 'de' | 'fr' | 'ja' | 'ko' | 'zh' | 'it';
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Session {
@@ -43,6 +43,8 @@ export interface Settings {
   /** Android: activar No molestar mientras dura la sesión. */
   autoDnd: boolean;
   theme: ThemePref;
+  /** Icono de la app en Android: fijo o siguiendo el modo claro/oscuro del sistema. */
+  appIcon?: 'system' | 'light' | 'dark';
   /** Objetivo de tiempo opcional, por día o por semana. */
   goal: Goal | null;
   /** Recordatorio diario para practicar. */

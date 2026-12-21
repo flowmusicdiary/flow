@@ -21,8 +21,11 @@ export function useTuner() {
     const now = Date.now();
     if (now - lastUi.current > 100) {
       lastUi.current = now;
-      // Mediana de las últimas lecturas para que la aguja no tiemble.
-      setFreq(r.length ? [...r].sort((a, b) => a - b)[Math.floor(r.length / 2)] : null);
+      // Solo se muestra una nota cuando las últimas lecturas coinciden (a menos de 20 cents):
+      // así una lectura suelta equivocada (habitual en los extremos del piano) no aparece
+      // como nota ni como «Afinado». Después, la mediana para que la aguja no tiemble.
+      const steady = r.length === 3 && Math.abs(1200 * Math.log2(Math.max(...r) / Math.min(...r))) < 20;
+      setFreq(steady ? [...r].sort((a, b) => a - b)[1] : null);
     }
   }, []);
 

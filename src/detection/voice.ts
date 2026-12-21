@@ -9,20 +9,23 @@
 export const VOICE_RATE = 16000;
 export const VOICE_WINDOW = 15600;
 /** Cada cuánto se vuelve a clasificar el sonido. */
-export const VOICE_EVERY_MS = 500;
+export const VOICE_EVERY_MS = 600;
 
 // Índices de YAMNet (yamnet_class_map.csv): habla, conversación, narración, balbuceo…
 const SPEECH = [0, 1, 2, 3, 4, 6, 9, 12, 13];
 // Canto (24–31) y toda la música e instrumentos (132–276).
 const isMusic = (i: number) => (i >= 24 && i <= 31) || (i >= 132 && i <= 276);
 
-/** true si el trozo es voz hablada sin música. Si hay duda, cuenta como práctica. */
+/** true si el trozo es sobre todo voz hablada (la voz claramente por encima de la música). */
 export function isSpeechOnly(scores: ArrayLike<number>) {
   let speech = 0, music = 0;
   for (const i of SPEECH) speech = Math.max(speech, scores[i]);
   for (let i = 24; i <= 276; i++) if (isMusic(i)) music = Math.max(music, scores[i]);
-  return speech > 0.5 && music < 0.2;
+  return speech > 0.3 && speech > music * 2;
 }
+
+/** Tras oír voz, el filtro sigue activo un momento: entre frase y frase también se calla. */
+export const SPEECH_HOLD_MS = 1500;
 
 /** Guarda el último segundo de audio, convertido a 16 kHz. */
 export class VoiceBuffer {

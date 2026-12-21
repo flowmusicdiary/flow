@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, View } from 'react-native';
 import { colors, space } from '../theme';
-import { useReducedMotion } from './motion';
+import { useReducedMotion, WaveLine } from './motion';
 import { Txt } from './ui';
 
 /** Barra fina que avanza con suavidad hasta `ratio` (0–1). Si se da `onSeek`, tocarla salta a ese punto. */
@@ -29,6 +29,23 @@ export function SmoothBar({ ratio, onSeek, height = 4, label }: { ratio: number;
       style={{ paddingVertical: space(2) }}
     >
       {bar}
+    </Pressable>
+  );
+}
+
+/** Barra de reproducción ondulada: tocarla salta a ese punto. */
+export function WaveSeek({ ratio, moving, onSeek, label }: { ratio: number; moving: boolean; onSeek: (r: number) => void; label?: string }) {
+  const [w, setW] = useState(0);
+  return (
+    <Pressable
+      onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
+      onPress={(e) => w && onSeek(Math.min(1, Math.max(0, e.nativeEvent.locationX / w)))}
+      hitSlop={{ top: 12, bottom: 12 }}
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      style={{ paddingVertical: space(1) }}
+    >
+      <WaveLine ratio={ratio} moving={moving} width={w} />
     </Pressable>
   );
 }

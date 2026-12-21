@@ -93,6 +93,7 @@ export const fr: Dict = {
     continueIn: 'Continuer en',
     keepOpen: 'Garde Flow ouvert à l’écran pendant que tu joues.',
     lockOk: 'Tu peux verrouiller l’écran : Flow continue d’écouter.',
+    lockCounter: 'Tu peux verrouiller l’écran : le temps continue de tourner.',
     bgListening: 'Flow écoute ta pratique. Touche pour revenir.',
     bgMidi: 'Flow reçoit ton instrument MIDI. Touche pour revenir.',
   },

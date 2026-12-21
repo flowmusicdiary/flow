@@ -4,6 +4,7 @@ import { frPrivacy } from './locales/fr';
 import { jaPrivacy } from './locales/ja';
 import { koPrivacy } from './locales/ko';
 import { zhPrivacy } from './locales/zh';
+import { itPrivacy } from './locales/it';
 
 /** Texto de la política de privacidad. Mantener igual que PRIVACY.md. */
 export const PRIVACY_UPDATED = '2026-12-20';
@@ -42,4 +43,5 @@ export const privacyText: Record<Lang, { title: string; body: { h: string; p: st
   ja: jaPrivacy,
   ko: koPrivacy,
   zh: zhPrivacy,
+  it: itPrivacy,
 };

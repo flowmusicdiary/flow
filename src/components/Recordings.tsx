@@ -8,7 +8,7 @@ import { formatClock } from '../time';
 import { Recording } from '../types';
 import { PauseIcon, PlayIcon, ShareIcon, StarIcon, TrashIcon } from './Icons';
 import { useToast } from './motion';
-import { SmoothBar, TaskProgress } from './Progress';
+import { TaskProgress, WaveSeek } from './Progress';
 import { Txt } from './ui';
 
 /** Lista de tomas: reproducir, renombrar, marcar con estrella, compartir (.mp3) y borrar. */
@@ -129,7 +129,7 @@ export function RecordingList({ items, onChange }: { items: Recording[]; onChang
               const dur = pos.dur || r.durationSec;
               return (
                 <View style={{ marginTop: space(2) }}>
-                  <SmoothBar ratio={dur ? pos.at / dur : 0} onSeek={(x) => seek(r, x)} label={t.rec.position} />
+                  <WaveSeek ratio={dur ? pos.at / dur : 0} moving={playing} onSeek={(x) => seek(r, x)} label={t.rec.position} />
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Txt v="small" style={{ fontVariant: ['tabular-nums'] }}>{formatClock(pos.at)}</Txt>
                     <Txt v="small" style={{ fontVariant: ['tabular-nums'] }}>−{formatClock(Math.max(0, dur - pos.at))}</Txt>

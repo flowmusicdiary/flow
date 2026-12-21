@@ -27,7 +27,7 @@ KONZENTRATION
 • Tägliche Übe-Erinnerung.
 • Widget mit der heutigen Zeit und deiner Serie.
 
-Heller und dunkler Modus, 7 Sprachen und JSON-Export deiner Daten.
+Heller und dunkler Modus, 8 Sprachen und JSON-Export deiner Daten.
 
 Open Source (MIT): https://github.com/flowmusicdiary/flow
 Kontakt: flow@demiguel.music
