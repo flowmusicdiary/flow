@@ -10,7 +10,8 @@ export function TunerPanel({ freq, error }: { freq: number | null; error: string
   const { t, settings, updateSettings } = useStore();
   const a4 = settings.tools.a4;
   const n = freq ? noteOf(freq, settings.language, a4) : null;
-  const inTune = n && Math.abs(n.cents) <= 5;
+  const tol = settings.tools.tunerTolerance ?? 5;
+  const inTune = n && Math.abs(n.cents) <= tol;
   const color = !n ? colors.muted : inTune ? colors.accent : colors.ink;
 
   return (
@@ -40,6 +41,10 @@ export function TunerPanel({ freq, error }: { freq: number | null; error: string
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: space(3) }}>
         <Txt v="small">{t.session.reference}</Txt>
         <Stepper value={a4} min={415} max={466} onChange={(v) => updateSettings({ tools: { ...settings.tools, a4: v } })} format={(v) => `${v} Hz`} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: space(2) }}>
+        <Txt v="small">{t.session.tolerance}</Txt>
+        <Stepper value={tol} min={1} max={20} onChange={(v) => updateSettings({ tools: { ...settings.tools, tunerTolerance: v } })} format={(v) => `±${v} cents`} />
       </View>
     </View>
   );

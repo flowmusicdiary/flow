@@ -64,6 +64,7 @@ export const zh: Dict = {
     start: '开始',
     stop: '停止',
     tunerHint: '请演奏一个持续的音',
+    tolerance: '“音准正确”容差',
     reference: 'A',
     flat: '偏低',
     sharp: '偏高',

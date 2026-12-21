@@ -64,6 +64,7 @@ export const fr: Dict = {
     start: 'Démarrer',
     stop: 'Arrêter',
     tunerHint: 'Joue une note tenue',
+    tolerance: 'Marge « Juste »',
     reference: 'La',
     flat: 'Trop bas',
     sharp: 'Trop haut',

@@ -64,6 +64,7 @@ export const ko: Dict = {
     start: '시작',
     stop: '정지',
     tunerHint: '음을 길게 연주하세요',
+    tolerance: '‘정확함’ 허용 범위',
     reference: 'A',
     flat: '낮음',
     sharp: '높음',

@@ -37,8 +37,22 @@ jobs:
           EXPO_OFFLINE: 1
           CI: 1
 
+      - name: Preparar la firma propia (si están los secretos)
+        env:
+          KS: ${{ secrets.FLOW_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/flow-release.jks"
+            echo "FLOW_KEYSTORE_PATH=$RUNNER_TEMP/flow-release.jks" >> "$GITHUB_ENV"
+            echo "Firma: clave propia de Flow"
+          else
+            echo "Firma: clave de pruebas (faltan los secretos FLOW_KEYSTORE_*)"
+          fi
+
       - name: Compilar el .apk
         working-directory: android
+        env:
+          FLOW_KEYSTORE_PASSWORD: ${{ secrets.FLOW_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Nombrar el archivo

@@ -53,7 +53,8 @@
           }
         }
       ],
-      "./plugins/withIconChoice"
+      "./plugins/withIconChoice",
+      "./plugins/withReleaseSigning"
     ],
     "scheme": "flow",
     "description": "Just you and your instrument. Register your flow. A free, open-source practice log.",

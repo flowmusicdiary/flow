@@ -64,6 +64,7 @@ export const ja: Dict = {
     start: 'スタート',
     stop: 'ストップ',
     tunerHint: '音を伸ばして弾いてください',
+    tolerance: '「合っています」の許容範囲',
     reference: 'A',
     flat: '低い',
     sharp: '高い',

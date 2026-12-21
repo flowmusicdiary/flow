@@ -28,7 +28,7 @@ const defaultSettings = (): Settings => ({
   defaultMode: 'counter',
   detection: { source: 'audio', sensitivity: 50, graceSec: 4, ignoreSpeech: true, bluetooth: [] },
   micNoticeSeen: false,
-  tools: { bpm: 80, beats: 4, a4: 440, droneNote: 9, droneOctave: 3, droneTimbre: 'organ', droneVolume: 0.6 },
+  tools: { bpm: 80, beats: 4, a4: 440, tunerTolerance: 5, droneNote: 9, droneOctave: 3, droneTimbre: 'organ', droneVolume: 0.6 },
 });
 
 interface Store {
