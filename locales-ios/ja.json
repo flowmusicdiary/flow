@@ -1,4 +1,6 @@
 {
-  "NSMicrophoneUsageDescription": "Flow はマイクを使って演奏中かどうかを判断し、「録音」をタップしたときだけ演奏の一部を録音します。すべてスマートフォン内に保存され、外部に送信されることはありません。",
-  "NSBluetoothAlwaysUsageDescription": "Flow は MIDI 楽器（電子ピアノ、キーボードなど）と接続するために Bluetooth を使用します。"
+  "ios": {
+    "NSMicrophoneUsageDescription": "Flow はマイクを使って演奏中かどうかを判断し、「録音」をタップしたときだけ演奏の一部を録音します。すべてスマートフォン内に保存され、外部に送信されることはありません。",
+    "NSBluetoothAlwaysUsageDescription": "Flow は MIDI 楽器（電子ピアノ、キーボードなど）と接続するために Bluetooth を使用します。"
+  }
 }

@@ -1,4 +1,6 @@
 {
-  "NSMicrophoneUsageDescription": "Flow nutzt das Mikrofon, um zu erkennen, wann du spielst, und nur wenn du auf Aufnehmen tippst, um einen Ausschnitt aufzunehmen. Alles bleibt auf deinem Handy und wird nie gesendet.",
-  "NSBluetoothAlwaysUsageDescription": "Flow nutzt Bluetooth, um sich mit deinem MIDI-Instrument zu verbinden (Digitalpiano, Keyboard …)."
+  "ios": {
+    "NSMicrophoneUsageDescription": "Flow nutzt das Mikrofon, um zu erkennen, wann du spielst, und nur wenn du auf Aufnehmen tippst, um einen Ausschnitt aufzunehmen. Alles bleibt auf deinem Handy und wird nie gesendet.",
+    "NSBluetoothAlwaysUsageDescription": "Flow nutzt Bluetooth, um sich mit deinem MIDI-Instrument zu verbinden (Digitalpiano, Keyboard …)."
+  }
 }

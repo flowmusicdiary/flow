@@ -1,4 +1,6 @@
 {
-  "NSMicrophoneUsageDescription": "Flow uses the microphone to know when you are playing and, only when you tap Record, to record a fragment. Everything stays on your phone and is never sent anywhere.",
-  "NSBluetoothAlwaysUsageDescription": "Flow uses Bluetooth to connect to your MIDI instrument (digital piano, keyboard…)."
+  "ios": {
+    "NSMicrophoneUsageDescription": "Flow uses the microphone to know when you are playing and, only when you tap Record, to record a fragment. Everything stays on your phone and is never sent anywhere.",
+    "NSBluetoothAlwaysUsageDescription": "Flow uses Bluetooth to connect to your MIDI instrument (digital piano, keyboard…)."
+  }
 }
