@@ -1,0 +1,4 @@
+• Widget de inicio con el tiempo de hoy, la racha y el objetivo
+• Margen de «Afinado» ajustable en el afinador
+• Nuevo logo e icono claro u oscuro
+• Bordón (drone) dentro de la sesión

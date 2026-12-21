@@ -1,0 +1,32 @@
+Just you and your instrument. Register your flow.
+
+Flow est un journal de pratique musicale gratuit, à but non lucratif et open source. Sans publicité, sans abonnement et sans compte obligatoire. Tes données restent sur ton téléphone.
+
+TROIS FAÇONS D'ENREGISTRER
+• Automatique : Flow t'écoute et ne compte le temps que lorsque tu joues. Il se met en pause tout seul dans les silences et ignore la voix parlée.
+• Chronomètre : tu le lances et l'arrêtes toi-même.
+• Manuel : ajoute après coup une séance oubliée.
+
+MICRO OU MIDI
+Utilise le micro avec un instrument acoustique, ou connecte ton piano numérique ou instrument MIDI en USB ou Bluetooth. Seul ce que tu joues est compté, même au casque. Le son est analysé sur le moment sur ton appareil et n'est jamais enregistré ni envoyé.
+
+OUTILS PENDANT LA SÉANCE
+• Métronome avec mesures et tap tempo.
+• Accordeur précis de La0 à Do8, avec diapason et marge réglables.
+• Bourdon (drone) pour travailler la justesse.
+
+TA PROGRESSION
+• Historique hebdomadaire et mensuel avec calendrier.
+• Séries, objectifs quotidiens ou hebdomadaires et carte de chaleur annuelle.
+• Graphiques d'évolution et temps par œuvre et par étiquette.
+• Note, commentaires, œuvres et étiquettes pour chaque séance.
+
+CONCENTRATION
+• Active « Ne pas déranger » automatiquement au début (Android).
+• Rappel quotidien pour pratiquer.
+• Widget avec le temps du jour et ta série.
+
+Mode clair et sombre, 7 langues et export de tes données en JSON.
+
+Open source (MIT) : https://github.com/flowmusicdiary/flow
+Contact : flow@demiguel.music

@@ -1,0 +1,32 @@
+Just you and your instrument. Register your flow.
+
+Flow is a free, non-profit, open-source music practice log. No ads, no subscriptions and no mandatory accounts. Your data stays on your phone.
+
+THREE WAYS TO LOG
+• Automatic: Flow listens and only counts time while you play. It pauses on its own during silences and ignores speech.
+• Timer: a stopwatch you start and stop yourself.
+• Manual: add a practice session you forgot to log.
+
+MICROPHONE OR MIDI
+Use the microphone with acoustic instruments, or connect your digital piano or MIDI instrument over USB or Bluetooth. Only what you play is counted, even with headphones. Audio is analysed on the spot on your device and is never recorded or sent.
+
+TOOLS INSIDE THE SESSION
+• Metronome with time signatures and tap tempo.
+• Accurate tuner from A0 to C8, with adjustable reference pitch and margin.
+• Drone to work on intonation.
+
+YOUR PROGRESS
+• Weekly and monthly history with a calendar.
+• Streaks, daily or weekly goals and a yearly heat map.
+• Progress charts and time per piece and per tag.
+• Rating, notes, pieces and tags for every session.
+
+FOCUS
+• Turn on Do Not Disturb automatically when you start (Android).
+• Daily practice reminder.
+• Home screen widget with today's time and your streak.
+
+Light and dark mode, 7 languages and JSON export of your data.
+
+Open source (MIT): https://github.com/flowmusicdiary/flow
+Contact: flow@demiguel.music

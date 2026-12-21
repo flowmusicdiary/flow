@@ -1,0 +1,4 @@
+• Home screen widget with today's time, streak and goal
+• Adjustable "In tune" margin in the tuner
+• New logo with light or dark icon
+• Drone inside the session

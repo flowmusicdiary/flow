@@ -1,0 +1,32 @@
+Just you and your instrument. Register your flow.
+
+Flow ist ein kostenloses, gemeinnütziges Open-Source-Übetagebuch für Musiker. Keine Werbung, keine Abos und kein Konto nötig. Deine Daten bleiben auf deinem Handy.
+
+DREI ARTEN ZU ERFASSEN
+• Automatisch: Flow hört zu und zählt nur die Zeit, in der du spielst. Bei Stille pausiert es von selbst und ignoriert gesprochene Sprache.
+• Stoppuhr: Du startest und stoppst selbst.
+• Manuell: Trage eine vergessene Übeeinheit nachträglich ein.
+
+MIKROFON ODER MIDI
+Nutze das Mikrofon für akustische Instrumente oder verbinde dein Digitalpiano oder MIDI-Instrument per USB oder Bluetooth. So zählt nur, was du spielst, auch mit Kopfhörern. Der Ton wird direkt auf deinem Gerät ausgewertet und nie aufgenommen oder gesendet.
+
+WERKZEUGE IN DER ÜBEEINHEIT
+• Metronom mit Taktarten und Tap-Tempo.
+• Präzises Stimmgerät von A0 bis C8, mit einstellbarem Kammerton und Toleranz.
+• Bordun (Drone) für die Intonation.
+
+DEIN FORTSCHRITT
+• Wochen- und Monatsverlauf mit Kalender.
+• Serien, Tages- oder Wochenziele und eine Jahres-Heatmap.
+• Verlaufsdiagramme und Zeit pro Stück und Schlagwort.
+• Bewertung, Notizen, Stücke und Schlagwörter für jede Einheit.
+
+KONZENTRATION
+• „Bitte nicht stören“ automatisch beim Start aktivieren (Android).
+• Tägliche Übe-Erinnerung.
+• Widget mit der heutigen Zeit und deiner Serie.
+
+Heller und dunkler Modus, 7 Sprachen und JSON-Export deiner Daten.
+
+Open Source (MIT): https://github.com/flowmusicdiary/flow
+Kontakt: flow@demiguel.music
