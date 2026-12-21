@@ -62,7 +62,7 @@ export function sameDay(a: Date, b: Date) {
 }
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-/** Si la sesión no tiene título, se muestra «Practice» y la fecha. */
-export function sessionTitle(s: { title?: string; startedAt: string }) {
-  return s.title?.trim() || `Practice · ${formatShortDate(new Date(s.startedAt))}`;
+/** Si la sesión no tiene título, se muestra «Práctica» (en el idioma elegido) y la fecha. */
+export function sessionTitle(s: { title?: string; startedAt: string }, fallback = 'Practice') {
+  return s.title?.trim() || `${fallback} · ${formatShortDate(new Date(s.startedAt))}`;
 }

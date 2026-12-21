@@ -122,7 +122,7 @@ const es = {
   },
   form: {
     title: 'Título',
-    titlePlaceholder: 'Practice',
+    titlePlaceholder: 'Práctica',
     notes: 'Notas',
     notesPlaceholder: 'Qué trabajaste, qué notaste…',
     score: 'Puntuación',

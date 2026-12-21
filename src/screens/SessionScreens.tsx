@@ -58,7 +58,7 @@ export function SessionDetail({ id }: { id: string }) {
   const d = new Date(s.startedAt);
 
   return (
-    <Screen onBack={back} title={sessionTitle(s)}>
+    <Screen onBack={back} title={sessionTitle(s, t.form.titlePlaceholder)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <ModeTag mode={s.mode} />
         <Txt v="muted">{formatDate(d, settings.language)} · {formatTime(d)}</Txt>

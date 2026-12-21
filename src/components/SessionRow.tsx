@@ -19,7 +19,7 @@ export function SessionRow({ s }: { s: Session }) {
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(3) }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-          <Txt v="h2" style={{ flexShrink: 1, fontSize: 17 }} numberOfLines={1}>{sessionTitle(s)}</Txt>
+          <Txt v="h2" style={{ flexShrink: 1, fontSize: 17 }} numberOfLines={1}>{sessionTitle(s, t.form.titlePlaceholder)}</Txt>
           {s.recordings?.length ? (
             <View accessibilityLabel={t.rec.hasRecordings} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger }} />
           ) : null}
