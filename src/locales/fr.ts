@@ -38,6 +38,7 @@ export const fr: Dict = {
     addManual: 'Ajouter une séance oubliée',
     goalToday: 'Objectif du jour',
     goalWeek: 'Objectif de la semaine',
+    goalReached: 'Objectif atteint !',
     goalDone: 'Objectif atteint',
     dndTitle: 'Avant de commencer',
     dndBody: 'Active le mode Ne pas déranger sur ton téléphone pour que rien ne t’interrompe.',

@@ -83,6 +83,29 @@ export function BeatDot({ on, accent, tick }: { on: boolean; accent: boolean; ti
   );
 }
 
+/** Halo que late despacio alrededor del botón de grabar mientras graba. */
+export function PulseRing({ active, size, color }: { active: boolean; size: number; color: string }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!active || reduce) { v.setValue(0); return; }
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1600, easing: Easing.out(Easing.quad), useNativeDriver: native }));
+    loop.start();
+    return () => { loop.stop(); v.setValue(0); };
+  }, [active, reduce, v]);
+  if (!active) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: color,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }),
+        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }],
+      }}
+    />
+  );
+}
+
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** La onda de tinta de la pantalla de inicio, dibujándose una vez (al cumplir el objetivo). */

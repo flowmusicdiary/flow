@@ -38,6 +38,7 @@ export const ja: Dict = {
     addManual: '記録し忘れた練習を追加',
     goalToday: '今日の目標',
     goalWeek: '今週の目標',
+    goalReached: '目標達成！',
     goalDone: '目標達成',
     dndTitle: '始める前に',
     dndBody: '集中できるよう、スマートフォンのサイレントモードをオンにしましょう。',

@@ -1,15 +1,15 @@
 import { systemSupported } from '../system';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Screen, SettingsLink } from '../components/Screen';
 import { Button, Chip, ProgressBar, Section, Sheet, Txt } from '../components/ui';
 import { goalProgress } from '../goals';
-import { InkWave } from '../components/motion';
+import { InkWave, useToast } from '../components/motion';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { LiveMode } from '../types';
 import { colors, space } from '../theme';
-import { formatDuration, formatWeekday, sameDay } from '../time';
+import { dayKey, formatDuration, formatWeekday, sameDay, startOfDay, startOfWeek } from '../time';
 
 // El aviso de No molestar se muestra una vez por apertura de la app.
 let dndShownThisLaunch = false;
@@ -101,10 +101,24 @@ export function Practice() {
   );
 }
 
+// Recuerda si en esta apertura de la app ya vimos el objetivo sin cumplir, para celebrarlo solo al cumplirlo.
+let goalSeen: { key: string; reached: boolean } | null = null;
+
 function GoalLine() {
   const { t, settings, sessions } = useStore();
+  const toast = useToast();
   const goal = settings.goal!;
   const g = goalProgress(sessions, goal);
+  const key = `${goal.period}-${goal.minutes}-${dayKey(goal.period === 'day' ? startOfDay(new Date()) : startOfWeek(new Date()))}`;
+  const [celebrate, setCelebrate] = useState(0);
+  useEffect(() => {
+    if (g.reached && goalSeen && goalSeen.key === key && !goalSeen.reached) {
+      toast(t.practice.goalReached);
+      setCelebrate((n) => n + 1);
+    }
+    goalSeen = { key, reached: g.reached };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.reached, key]);
   return (
     <View style={{ marginTop: space(4) }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(2) }}>
@@ -112,7 +126,7 @@ function GoalLine() {
         <Txt v="small">{g.reached ? t.practice.goalDone : `${formatDuration(g.done)} / ${formatDuration(g.target)}`}</Txt>
       </View>
       <ProgressBar ratio={g.ratio} />
-      {g.reached && <View style={{ alignItems: 'flex-end', marginTop: 2 }}><InkWave width={96} /></View>}
+      {g.reached && <View style={{ alignItems: 'flex-end', marginTop: 2 }}><InkWave key={celebrate} width={celebrate ? 140 : 96} /></View>}
     </View>
   );
 }

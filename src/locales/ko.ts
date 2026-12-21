@@ -38,6 +38,7 @@ export const ko: Dict = {
     addManual: '기록하지 못한 연습 추가',
     goalToday: '오늘의 목표',
     goalWeek: '이번 주 목표',
+    goalReached: '목표 달성!',
     goalDone: '목표 달성',
     dndTitle: '시작하기 전에',
     dndBody: '방해받지 않도록 휴대폰의 방해 금지 모드를 켜세요.',

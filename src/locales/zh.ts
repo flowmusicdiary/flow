@@ -38,6 +38,7 @@ export const zh: Dict = {
     addManual: '补记一次忘记记录的练习',
     goalToday: '今日目标',
     goalWeek: '本周目标',
+    goalReached: '目标达成！',
     goalDone: '目标已完成',
     dndTitle: '开始之前',
     dndBody: '打开手机的勿扰模式，这样就不会被打扰。',

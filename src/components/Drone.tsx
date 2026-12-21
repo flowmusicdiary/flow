@@ -18,8 +18,17 @@ export function DronePanel() {
   const [volume, setVolume] = useState(tools.droneVolume);
   const [playing, setPlaying] = useState(false);
   const engine = useRef<Engine | null>(null);
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearPreview = () => { if (previewTimer.current) clearTimeout(previewTimer.current); previewTimer.current = null; };
 
-  useEffect(() => () => engine.current?.stop(), []);
+  useEffect(() => () => { clearPreview(); engine.current?.stop(); }, []);
+  // Con el bordón parado, al elegir un timbre suena un momento para oír cómo es.
+  const preview = (k: DroneTimbre) => {
+    clearPreview();
+    engine.current = engine.current ?? createDrone();
+    engine.current.start(droneFreq(note, octave, tools.a4), k, volume);
+    previewTimer.current = setTimeout(() => { previewTimer.current = null; engine.current?.stop(); }, 900);
+  };
   // Si cambia la nota, el timbre, el volumen o el La de referencia mientras suena, se actualiza.
   useEffect(() => {
     if (!playing) return;
@@ -29,6 +38,7 @@ export function DronePanel() {
 
   const save = (patch: Partial<typeof tools>) => updateSettings({ tools: { ...tools, droneNote: note, droneOctave: octave, droneTimbre: timbre, droneVolume: volume, ...patch } });
   const toggle = () => {
+    clearPreview();
     if (playing) {
       engine.current?.stop();
       setPlaying(false);
@@ -54,7 +64,7 @@ export function DronePanel() {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(3) }}>
         {DRONE_TIMBRES.map((k) => (
-          <Chip key={k} label={t.session.timbres[k]} selected={timbre === k} onPress={() => { setTimbre(k); save({ droneTimbre: k }); }} />
+          <Chip key={k} label={t.session.timbres[k]} selected={timbre === k} onPress={() => { setTimbre(k); save({ droneTimbre: k }); if (!playing) preview(k); }} />
         ))}
       </View>
       <Txt v="muted" style={{ marginTop: space(3) }}>{t.session.volume}</Txt>

@@ -9,6 +9,8 @@ const LO = require('../../assets/sounds/click-lo.wav');
 export interface Metronome {
   start(bpm: number, beats: number, onBeat: (beat: number) => void, sound?: MetroSound): void;
   setSound(sound: MetroSound): void;
+  /** Hace sonar un pulso fuerte y uno normal, para oír el sonido antes de empezar. */
+  preview(sound: MetroSound): void;
   setTempo(bpm: number, beats: number): void;
   stop(): void;
 }
@@ -65,6 +67,13 @@ export function createMetronome(): Metronome {
       tick();
     },
     setSound(sound) { load(sound); },
+    preview(sound) {
+      if (timer) return;
+      load(sound);
+      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      play(true);
+      setTimeout(() => play(false), 320);
+    },
     setTempo(bpm, b) {
       // Reinicia la cuenta desde el pulso actual con el nuevo tempo.
       interval = 60000 / bpm; beats = b; t0 = Date.now() - n * interval + interval;

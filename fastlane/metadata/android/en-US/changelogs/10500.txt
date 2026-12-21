@@ -4,3 +4,4 @@
 • Drone inside the session
 • Record .mp3 takes inside the session
 • 4 drone timbres and 4 metronome sounds (including a studio click)
+• Sound preview when picking a timbre or sound, and a cheer when you reach your goal

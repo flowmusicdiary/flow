@@ -88,7 +88,8 @@ export function MetronomePanel() {
         {METRO_SOUNDS.map((k) => (
           <Chip key={k} label={t.session.sounds[k]} selected={sound === k} onPress={() => {
             setSound(k);
-            engine.current?.setSound(k);
+            if (running) engine.current?.setSound(k);
+            else { engine.current = engine.current ?? createMetronome(); engine.current.preview(k); }
             updateSettings({ tools: { ...settings.tools, bpm, beats, metroSound: k } });
           }} />
         ))}

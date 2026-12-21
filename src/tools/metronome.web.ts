@@ -3,6 +3,8 @@ import { CLICK_RATE, clickSamples, MetroSound } from './clickSound';
 export interface Metronome {
   start(bpm: number, beats: number, onBeat: (beat: number) => void, sound?: MetroSound): void;
   setSound(sound: MetroSound): void;
+  /** Hace sonar un pulso fuerte y uno normal, para oír el sonido antes de empezar. */
+  preview(sound: MetroSound): void;
   setTempo(bpm: number, beats: number): void;
   stop(): void;
 }
@@ -63,6 +65,15 @@ export function createMetronome(): Metronome {
     },
     setTempo(bpm, b) { interval = 60 / bpm; beats = b; },
     setSound(snd) { sound = snd; },
+    preview(snd) {
+      if (timer) return;
+      sound = snd;
+      ctx = ctx ?? new AudioContext();
+      ctx.resume().catch(() => {});
+      const at = ctx.currentTime + 0.03;
+      click(at, true);
+      click(at + 0.32, false);
+    },
     stop() {
       if (timer) clearInterval(timer);
       timer = null;

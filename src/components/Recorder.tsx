@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { colors, space } from '../theme';
 import { formatClock } from '../time';
 import { Recording } from '../types';
+import { PulseRing } from './motion';
 import { RecordingList } from './Recordings';
 import { Txt } from './ui';
 
@@ -16,6 +17,8 @@ export function RecorderPanel({ recording, seconds, error, onToggle, items, onCh
   return (
     <View>
       <View style={{ alignItems: 'center', gap: space(2) }}>
+        <View style={{ width: 72, height: 72, alignItems: 'center', justifyContent: 'center' }}>
+        <PulseRing active={recording} size={72} color={colors.danger} />
         <Pressable
           onPress={onToggle}
           disabled={!!error && !recording}
@@ -27,6 +30,7 @@ export function RecorderPanel({ recording, seconds, error, onToggle, items, onCh
             ? { width: 24, height: 24, borderRadius: 4, backgroundColor: colors.danger }
             : { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.danger }} />
         </Pressable>
+        </View>
         <Txt v="small" style={{ color: recording ? colors.danger : colors.muted }} accessibilityLiveRegion="polite">
           {error ? error : recording ? `● ${t.rec.recording} ${formatClock(seconds)}` : t.rec.hint}
         </Txt>

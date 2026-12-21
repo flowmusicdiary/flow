@@ -38,6 +38,7 @@ export const de: Dict = {
     addManual: 'Eine vergessene Übeeinheit nachtragen',
     goalToday: 'Tagesziel',
     goalWeek: 'Wochenziel',
+    goalReached: 'Ziel erreicht!',
     goalDone: 'Ziel erreicht',
     dndTitle: 'Bevor du beginnst',
     dndBody: 'Aktiviere „Bitte nicht stören“ auf deinem Handy, damit dich nichts unterbricht.',
