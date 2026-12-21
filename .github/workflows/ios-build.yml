@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-15-intel
-    timeout-minutes: 90
+    runs-on: macos-26
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -workspace Flow.xcworkspace -scheme Flow -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES ARCHS=x86_64 \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > "$GITHUB_WORKSPACE/xcodebuild.log" 2>&1 || {
               echo "::group::Errores"; grep -n -B3 -A12 -E "error:|failed|FAILED" "$GITHUB_WORKSPACE/xcodebuild.log" | grep -v "^.*-W" | head -400; echo "::endgroup::"
               tail -80 "$GITHUB_WORKSPACE/xcodebuild.log"; exit 1; }
