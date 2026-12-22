@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isSpeechOnly, SPEECH_HOLD_MS, VOICE_EVERY_MS, VOICE_RATE, VoiceBuffer } from './voice';
+import { isNotMusic, SPEECH_HOLD_MS, VOICE_EVERY_MS, VOICE_RATE, VoiceBuffer } from './voice';
 
 export type VoiceStatus = 'off' | 'loading' | 'ready' | 'error';
 
@@ -60,7 +60,7 @@ export function useVoiceFilter(enabled: boolean) {
       const res = c.classify(b.snapshot(), VOICE_RATE);
       const scores = new Float32Array(521);
       for (const cat of res[res.length - 1]?.classifications[0]?.categories ?? []) scores[cat.index] = cat.score;
-      const v = isSpeechOnly(scores);
+      const v = isNotMusic(scores);
       if (v) holdUntil.current = Date.now() + SPEECH_HOLD_MS;
         const on = v || Date.now() < holdUntil.current;
         speechRef.current = on;

@@ -7,7 +7,7 @@ import { Button, Confirm, ModeTag, Section, Txt } from '../components/ui';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
-import { formatDate, formatDuration, formatTime, newId, sessionTitle } from '../time';
+import { formatDate, formatDuration, formatTime, newId } from '../time';
 import { SessionForm } from './SessionForm';
 
 /** Añadir una práctica olvidada, o editar una existente. */
@@ -48,7 +48,7 @@ export function ManualEntry({ editId }: { editId?: string }) {
 }
 
 export function SessionDetail({ id }: { id: string }) {
-  const { t, settings, sessions, deleteSession, updateSession, instr, tagName } = useStore();
+  const { t, settings, sessions, deleteSession, updateSession, instr, tagName, titleOf } = useStore();
   const toast = useToast();
   const { back, push } = useNav();
   const [confirm, setConfirm] = useState(false);
@@ -58,7 +58,7 @@ export function SessionDetail({ id }: { id: string }) {
   const d = new Date(s.startedAt);
 
   return (
-    <Screen onBack={back} title={sessionTitle(s, t.form.titlePlaceholder)}>
+    <Screen onBack={back} title={titleOf(s)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <ModeTag mode={s.mode} />
         <Txt v="muted">{formatDate(d, settings.language)} · {formatTime(d)}</Txt>

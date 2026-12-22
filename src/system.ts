@@ -30,6 +30,11 @@ export function useDndAccess() {
   return granted;
 }
 
+/** ¿Pantalla encendida? Sin el módulo nativo devuelve false (no se puede saber). */
+export function isScreenOn() {
+  try { return FlowSystem?.isScreenOn?.() ?? false; } catch { return false; }
+}
+
 /** Icono de la app en Android (claro u oscuro). */
 export function getAppIcon(): 'light' | 'dark' {
   try { return FlowSystem?.getAppIcon() ?? 'light'; } catch { return 'light'; }

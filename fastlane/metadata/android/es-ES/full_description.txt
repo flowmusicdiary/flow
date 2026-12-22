@@ -27,7 +27,7 @@ CONCENTRACIÓN
 • Recordatorio diario para practicar.
 • Widget con el tiempo de hoy y tu racha.
 
-Modo claro y oscuro, 8 idiomas y copia de seguridad automática en tu propia nube (Google Drive, Proton Drive, Dropbox…) y exportación de tus datos en JSON.
+Modo claro y oscuro, 8 idiomas y copia de seguridad automática en tu propia nube (Google Drive, iCloud, Dropbox…) y exportación de tus datos en JSON.
 
 Código abierto (MIT): https://github.com/flowmusicdiary/flow
 Contacto: flow@demiguel.music

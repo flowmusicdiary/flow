@@ -13,6 +13,12 @@ interface FlowSystemNative {
   /** Icono de la pantalla de inicio: claro u oscuro. */
   getAppIcon(): 'light' | 'dark';
   setAppIcon(icon: 'light' | 'dark'): boolean;
+  /** Selector «Guardar como» del sistema (cualquier nube o el móvil). null si se cancela. */
+  createDocument(name: string): Promise<{ uri: string; name: string; provider: string } | null>;
+  /** Sobrescribe el archivo elegido con createDocument. */
+  writeDocument(uri: string, text: string): Promise<boolean>;
+  /** ¿Pantalla encendida? */
+  isScreenOn(): boolean;
 }
 
 /** null fuera de Android o en Expo Go. */

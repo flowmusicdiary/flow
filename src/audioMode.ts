@@ -14,8 +14,8 @@ function apply() {
   return setAudioModeAsync({
     playsInSilentMode: true,
     allowsRecording: mic,
-    // En iPhone, seguir escuchando y sonando con la pantalla bloqueada durante la sesión.
-    shouldPlayInBackground: ios,
+    // Metrónomo, bordón y escucha siguen con la pantalla bloqueada (Android e iPhone).
+    shouldPlayInBackground: true,
     allowsBackgroundRecording: ios && mic,
     interruptionMode: 'mixWithOthers',
   });

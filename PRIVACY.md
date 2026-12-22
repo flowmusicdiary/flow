@@ -30,7 +30,7 @@ Flow solo graba cuando pulsas el botón Grabar dentro de una sesión, y en panta
 
 ### Copias de seguridad
 
-Copia automática (opcional): si eliges una carpeta en Ajustes, Flow guarda allí un archivo con tus datos cada día o cada semana (y tus grabaciones, si lo marcas). La carpeta la eliges tú con el selector del sistema y puede estar en tu móvil o en tu propia nube (Google Drive, Proton Drive, Dropbox…); Flow no tiene servidores ni cuentas y nunca ve tus contraseñas. Copia de Android: Android puede guardar los datos de Flow, sin las grabaciones, en la copia de seguridad de tu cuenta de Google, según cómo la tengas configurada en el móvil.
+Copia automática (opcional): si eliges una carpeta en Ajustes, Flow guarda allí un archivo con tus datos cada día o cada semana (y tus grabaciones, si lo marcas). La carpeta la eliges tú con el selector del sistema y puede estar en tu móvil o en tu propia nube (Google Drive, iCloud, Dropbox…); Flow no tiene servidores ni cuentas y nunca ve tus contraseñas. Copia de Android: Android puede guardar los datos de Flow, sin las grabaciones, en la copia de seguridad de tu cuenta de Google, según cómo la tengas configurada en el móvil.
 
 ### Código abierto
 
@@ -70,7 +70,7 @@ Flow only records when you press the Record button inside a session, and the scr
 
 ### Backups
 
-Automatic backup (optional): if you choose a folder in Settings, Flow saves a file with your data there every day or every week (and your recordings, if you tick it). You choose the folder with the system picker, and it can be on your phone or in your own cloud (Google Drive, Proton Drive, Dropbox…); Flow has no servers or accounts and never sees your passwords. Android backup: Android may include Flow's data, without recordings, in your Google account's backup, depending on how you have it set up on your phone.
+Automatic backup (optional): if you choose a folder in Settings, Flow saves a file with your data there every day or every week (and your recordings, if you tick it). You choose the folder with the system picker, and it can be on your phone or in your own cloud (Google Drive, iCloud, Dropbox…); Flow has no servers or accounts and never sees your passwords. Android backup: Android may include Flow's data, without recordings, in your Google account's backup, depending on how you have it set up on your phone.
 
 ### Open source
 

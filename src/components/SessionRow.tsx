@@ -3,13 +3,13 @@ import { Pressable, View } from 'react-native';
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
-import { formatDate, formatDuration, formatTime, sessionTitle } from '../time';
+import { formatDate, formatDuration, formatTime } from '../time';
 import { Session } from '../types';
 import { ModeTag, Txt } from './ui';
 
 export function SessionRow({ s }: { s: Session }) {
   const { push } = useNav();
-  const { t, settings, instr } = useStore();
+  const { t, settings, instr, titleOf } = useStore();
   const d = new Date(s.startedAt);
   return (
     <Pressable
@@ -19,7 +19,7 @@ export function SessionRow({ s }: { s: Session }) {
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(3) }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-          <Txt v="h2" style={{ flexShrink: 1, fontSize: 17 }} numberOfLines={1}>{sessionTitle(s, t.form.titlePlaceholder)}</Txt>
+          <Txt v="h2" style={{ flexShrink: 1, fontSize: 17 }} numberOfLines={1}>{titleOf(s)}</Txt>
           {s.recordings?.length ? (
             <View accessibilityLabel={t.rec.hasRecordings} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger }} />
           ) : null}

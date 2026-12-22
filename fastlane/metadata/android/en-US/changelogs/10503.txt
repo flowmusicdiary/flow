@@ -1,0 +1,7 @@
+- Automatic backup to Google Drive, Proton Drive, Dropbox… (you choose the file in your cloud).
+- Automatic mode no longer counts whistling, noises or the clatter of keys.
+- The metronome and drone keep playing with the screen locked.
+- New setting: stop counting when you leave Flow.
+- Recordings take a third less space, plus a new "Enhanced audio" option.
+- Several sessions on the same day: "Practice", "Practice 2", "Practice 3"…
+- Waves no longer cut off, and the notification uses the icon you chose.

@@ -1,3 +1,4 @@
+import { sessionTitle, untitledNumbers } from './time';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deleteRecording } from './recording/files';
 import { updateHomeWidget } from './widget/update';
@@ -44,6 +45,8 @@ interface Store {
   active: ActiveSession | null;
   t: Dict;
   instr: (key: string) => string;
+  /** Título visible de una sesión («Práctica 2 · 22 dic»…). */
+  titleOf: (s: Session) => string;
   tagName: (key: string) => string;
   updateSettings: (patch: Partial<Settings>) => void;
   addSession: (s: Session) => void;
@@ -184,9 +187,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => { clearInterval(id); sub.remove(); };
   }, [ready, sessions, settings.language, settings.goal, !!active]);
 
+  const titleNo = useMemo(() => untitledNumbers(sessions), [sessions]);
   const value = useMemo<Store>(() => {
     const lang = settings.language;
+    const t = dictionaries[lang];
     return {
+      titleOf: (s: Session) => sessionTitle(s, t.form.titlePlaceholder, titleNo.get(s.id) ?? 1),
       ready, settings, sessions, active,
       t: dictionaries[lang],
       instr: (k: string) => instrumentLabel(k, lang),
@@ -194,7 +200,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateSettings, addSession, updateSession, deleteSession, importSessions, setActive,
       backupNow: () => backupIfDue(true),
     };
-  }, [ready, settings, sessions, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive, backupIfDue]);
+  }, [ready, settings, sessions, titleNo, active, updateSettings, addSession, updateSession, deleteSession, importSessions, setActive, backupIfDue]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

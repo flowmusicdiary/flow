@@ -27,7 +27,7 @@ Flow は無料・非営利・オープンソースの音楽練習記録アプリ
 • 毎日の練習リマインダー。
 • 今日の練習時間と連続記録を表示するウィジェット。
 
-ライト/ダークモード、8言語対応、自分のクラウド（Google ドライブ、Proton Drive、Dropbox など）への自動バックアップ、JSON でのデータ書き出し。
+ライト/ダークモード、8言語対応、自分のクラウド（Google ドライブ、iCloud、Dropbox など）への自動バックアップ、JSON でのデータ書き出し。
 
 オープンソース(MIT):https://github.com/flowmusicdiary/flow
 お問い合わせ:flow@demiguel.music

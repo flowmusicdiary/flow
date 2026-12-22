@@ -133,10 +133,41 @@ export function InkWave({ width = 120 }: { width?: number }) {
 /* ---------- Onda de tinta como barra ---------- */
 
 const WAVE_LEN = 22;
-function wavePath(width: number, h: number, amp: number) {
+/**
+ * La onda cabe entera en su caja: deja margen para el trazo y se aplana suavemente en los
+ * dos extremos, así no se ve cortada. `phase` (0…1) la desplaza para animarla.
+ */
+function wavePath(width: number, h: number, amp: number, stroke: number, phase: number) {
+  const pad = stroke / 2 + 0.5;
+  const len = Math.max(0, width - pad * 2);
+  const taper = WAVE_LEN * 0.8;
   let d = '';
-  for (let x = 0; x <= width; x += 2) d += `${x === 0 ? 'M' : 'L'}${x} ${(h / 2 + Math.sin((x / WAVE_LEN) * Math.PI * 2) * amp).toFixed(2)}`;
+  for (let x = 0; x <= len + 0.01; x += 2) {
+    const k = Math.min(1, x / taper, (len - x) / taper);
+    const ease = k <= 0 ? 0 : k * k * (3 - 2 * k);
+    const y = h / 2 + Math.sin((x / WAVE_LEN - phase) * Math.PI * 2) * amp * ease;
+    d += `${x === 0 ? 'M' : 'L'}${(pad + x).toFixed(1)} ${y.toFixed(2)}`;
+  }
   return d;
+}
+
+/** Fase de la onda que avanza mientras `moving` (unas 30 imágenes por segundo, solo entonces). */
+function useWavePhase(moving: boolean) {
+  const reduce = useReducedMotion();
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    if (!moving || reduce) return;
+    let raf = 0, last = 0;
+    const start = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      if (now - last > 33) { last = now; setPhase(((now - start) / 1400) % 1); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [moving, reduce]);
+  return phase;
 }
 
 /**
@@ -145,29 +176,20 @@ function wavePath(width: number, h: number, amp: number) {
  */
 export function WaveLine({ ratio, moving, width, height = 12, amp = 3, stroke = 2 }: { ratio: number; moving: boolean; width: number; height?: number; amp?: number; stroke?: number }) {
   const reduce = useReducedMotion();
-  const shift = useRef(new Animated.Value(0)).current;
   const fill = useRef(new Animated.Value(ratio)).current;
+  const phase = useWavePhase(moving);
   useEffect(() => {
     const to = Math.min(1, Math.max(0, ratio));
     if (reduce) fill.setValue(to);
     else Animated.timing(fill, { toValue: to, duration: 240, easing: Easing.linear, useNativeDriver: false }).start();
   }, [ratio, reduce, fill]);
-  useEffect(() => {
-    if (!moving || reduce) return;
-    const loop = Animated.loop(Animated.timing(shift, { toValue: 1, duration: 1400, easing: Easing.linear, useNativeDriver: native }));
-    loop.start();
-    return () => loop.stop();
-  }, [moving, reduce, shift]);
   if (!width) return <View style={{ height }} />;
-  const d = wavePath(width + WAVE_LEN, height, amp);
-  const tx = shift.interpolate({ inputRange: [0, 1], outputRange: [-WAVE_LEN, 0] });
+  const d = wavePath(width, height, amp, stroke, phase);
   const layer = (color: string) => (
-    <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }] }}>
-      <Svg width={width + WAVE_LEN} height={height}><Path d={d} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" /></Svg>
-    </Animated.View>
+    <Svg width={width} height={height}><Path d={d} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
   );
   return (
-    <View style={{ width, height, overflow: 'hidden' }}>
+    <View style={{ width, height }}>
       {layer(colors.line)}
       <Animated.View style={{ position: 'absolute', left: 0, top: 0, height, overflow: 'hidden', width: fill.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) }}>
         {layer(colors.accent)}

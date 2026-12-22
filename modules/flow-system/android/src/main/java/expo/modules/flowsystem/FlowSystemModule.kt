@@ -1,16 +1,22 @@
 package expo.modules.flowsystem
 
+import android.app.Activity
 import android.app.NotificationManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.OpenableColumns
 import android.content.Context
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 class FlowSystemModule : Module() {
+  private var pendingCreate: Promise? = null
   private var previousFilter: Int? = null
 
   private val context: Context
@@ -74,9 +80,60 @@ class FlowSystemModule : Module() {
       } catch (_: Exception) { false }
     }
 
+    // Copia automática: el usuario elige un archivo en cualquier nube (Google Drive, Proton
+    // Drive, Dropbox…) o en el móvil. Flow guarda el permiso y sobrescribe ese archivo.
+    AsyncFunction("createDocument") { name: String, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null) { promise.resolve(null); return@AsyncFunction }
+      pendingCreate?.resolve(null)
+      pendingCreate = promise
+      val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType("application/json")
+        .putExtra(Intent.EXTRA_TITLE, name)
+      try { activity.startActivityForResult(intent, REQ_CREATE) } catch (_: Exception) { pendingCreate = null; promise.resolve(null) }
+    }
+
+    OnActivityResult { _, payload ->
+      if (payload.requestCode != REQ_CREATE) return@OnActivityResult
+      val promise = pendingCreate ?: return@OnActivityResult
+      pendingCreate = null
+      val uri = payload.data?.data
+      if (payload.resultCode != Activity.RESULT_OK || uri == null) { promise.resolve(null); return@OnActivityResult }
+      try {
+        context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+      } catch (_: Exception) {}
+      var name = ""
+      try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+          if (c.moveToFirst()) name = c.getString(0) ?: ""
+        }
+      } catch (_: Exception) {}
+      promise.resolve(mapOf("uri" to uri.toString(), "name" to name, "provider" to (uri.authority ?: "")))
+    }
+
+    AsyncFunction("writeDocument") { uri: String, text: String ->
+      val u = Uri.parse(uri)
+      val bytes = text.toByteArray(Charsets.UTF_8)
+      val out = try { context.contentResolver.openOutputStream(u, "wt") } catch (_: Exception) { null }
+        ?: context.contentResolver.openOutputStream(u, "w")
+        ?: throw Exception("cannot open")
+      out.use { it.write(bytes) }
+      true
+    }
+
+    // ¿Está la pantalla encendida? Distingue «salir de Flow» de «bloquear el móvil».
+    Function("isScreenOn") {
+      (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+    }
+
     OnDestroy {
       try { context.stopService(Intent(context, ListeningService::class.java)) } catch (_: Exception) {}
       previousFilter?.let { try { notifications.setInterruptionFilter(it) } catch (_: Exception) {} }
     }
+  }
+
+  companion object {
+    const val REQ_CREATE = 4711
   }
 }

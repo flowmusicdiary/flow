@@ -42,6 +42,8 @@ export interface Settings {
   dndReminder: boolean;
   /** Android: activar No molestar mientras dura la sesión. */
   autoDnd: boolean;
+  /** Pausar la sesión si sales de Flow con la pantalla encendida (Android). */
+  pauseOnLeave?: boolean;
   theme: ThemePref;
   /** Copia de seguridad automática en una carpeta elegida por el usuario. */
   autoBackup?: AutoBackup;
@@ -62,7 +64,7 @@ export interface Settings {
     bluetooth: { id: string; name: string }[];
   };
   /** Grabaciones: días que se guardan (0 = siempre). Las marcadas con estrella no se borran. */
-  recordings: { keepDays: number };
+  recordings: { keepDays: number; enhance?: boolean };
   /** Ya se mostró el aviso de privacidad del micrófono. */
   micNoticeSeen: boolean;
   /** Último tempo y compás del metrónomo, y La de referencia del afinador. */
@@ -103,7 +105,9 @@ export interface ActiveSession {
 
 export interface AutoBackup {
   /** Carpeta elegida con el selector del sistema (content://…), con permiso permanente. */
+  /** Carpeta (iPhone) o archivo elegido con «Guardar como» (Android). */
   folderUri?: string;
+  kind?: 'dir' | 'file';
   folderName?: string;
   every: 'day' | 'week';
   withAudio: boolean;

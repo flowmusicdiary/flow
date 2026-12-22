@@ -329,6 +329,21 @@ export function Settings({ section }: { section?: SettingsSection }) {
             )}
           </View>
         )}
+        {systemSupported && (
+          <View style={{ marginBottom: space(4) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) }}>
+              <Txt style={{ flex: 1 }}>{t.settings.pauseOnLeave}</Txt>
+              <Switch
+                value={!!settings.pauseOnLeave}
+                onValueChange={(v) => updateSettings({ pauseOnLeave: v })}
+                trackColor={{ true: colors.accent, false: colors.line }}
+                thumbColor={colors.paper}
+                {...({ activeThumbColor: colors.paper } as object)}
+              />
+            </View>
+            <Txt v="small">{t.settings.pauseOnLeaveHint}</Txt>
+          </View>
+        )}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) }}>
           <Txt style={{ flex: 1 }}>{t.settings.dndReminder}</Txt>
           <Switch
@@ -395,10 +410,21 @@ export function Settings({ section }: { section?: SettingsSection }) {
         <Txt v="muted">{t.rec.keepLabel}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
           {[7, 30, 90, 0].map((d) => (
-            <Chip key={d} label={d ? t.rec.days(d) : t.rec.forever} selected={settings.recordings.keepDays === d} onPress={() => updateSettings({ recordings: { keepDays: d } })} />
+            <Chip key={d} label={d ? t.rec.days(d) : t.rec.forever} selected={settings.recordings.keepDays === d} onPress={() => updateSettings({ recordings: { ...settings.recordings, keepDays: d } })} />
           ))}
         </View>
         <Txt v="small" style={{ marginTop: space(2) }}>{t.rec.keepHint}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3), marginTop: space(4) }}>
+          <Txt style={{ flex: 1 }}>{t.rec.enhance}</Txt>
+          <Switch
+            value={!!settings.recordings.enhance}
+            onValueChange={(v) => updateSettings({ recordings: { ...settings.recordings, enhance: v } })}
+            trackColor={{ true: colors.accent, false: colors.line }}
+            thumbColor={colors.paper}
+            {...({ activeThumbColor: colors.paper } as object)}
+          />
+        </View>
+        <Txt v="small">{t.rec.enhanceHint}</Txt>
         <Txt style={{ marginTop: space(4) }}>{t.rec.space((recordingsSize() / 1048576).toFixed(1), sessions.reduce((a, s) => a + (s.recordings?.length ?? 0), 0))}</Txt>
         {confirmWipe ? (
           <Confirm text={t.rec.wipeConfirm} yes={t.delete} no={t.cancel} onNo={() => setConfirmWipe(false)} onYes={() => {
@@ -511,7 +537,7 @@ function AutoBackupSection() {
   const choose = async () => {
     const dir = await chooseBackupFolder();
     if (!dir) return;
-    updateSettings({ autoBackup: { ...a, folderUri: dir.uri, folderName: dir.name, lastAt: undefined, failed: false } });
+    updateSettings({ autoBackup: { ...a, folderUri: dir.uri, folderName: dir.name, kind: dir.kind, lastAt: undefined, failed: false } });
     // Primera copia en cuanto se elige la carpeta.
     setTimeout(() => { now(); }, 300);
   };

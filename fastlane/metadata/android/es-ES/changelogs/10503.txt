@@ -1,0 +1,7 @@
+- Copia automática en Google Drive, Proton Drive, Dropbox… (eliges el archivo en tu nube).
+- El modo Automático ya no cuenta silbidos, ruidos ni el golpeteo de las teclas.
+- El metrónomo y el bordón siguen sonando con la pantalla bloqueada.
+- Nuevo ajuste: dejar de contar al salir de Flow.
+- Grabaciones un tercio más ligeras y nueva opción «Audio mejorado».
+- Varias sesiones el mismo día: «Práctica», «Práctica 2», «Práctica 3»…
+- Ondas sin cortes y la notificación con el icono que elijas.

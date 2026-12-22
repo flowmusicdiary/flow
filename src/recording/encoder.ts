@@ -1,7 +1,9 @@
 import { Mp3Encoder } from '@breezystack/lamejs';
+import { Enhancer } from './enhance';
 
 /**
- * Codifica a .mp3 sobre la marcha las muestras del micrófono (mono, 96 kbps ≈ 0,7 MB por minuto).
+ * Codifica a .mp3 sobre la marcha las muestras del micrófono (mono, 64 kbps ≈ 0,47 MB por minuto; para escuchar
+ * la práctica suena igual que a 96 kbps y ocupa un tercio menos).
  * Todo ocurre en el dispositivo: no se guarda audio sin comprimir ni se envía nada.
  */
 export class Mp3Recorder {
@@ -12,6 +14,11 @@ export class Mp3Recorder {
   private buf = new Int16Array(1152);
   private fill = 0;
 
+  private enhancer: Enhancer | null = null;
+
+  /** Activa «Audio mejorado» para la próxima toma. */
+  setEnhanced(on: boolean) { if (!this.enc) this.enhancer = on ? new Enhancer() : null; }
+
   get recording() { return !!this.enc; }
   get seconds() { return this.rate ? this.samples / this.rate : 0; }
 
@@ -19,8 +26,9 @@ export class Mp3Recorder {
   push(data: Float32Array, rate: number) {
     if (!this.enc) {
       this.rate = rate;
-      this.enc = new Mp3Encoder(1, rate, 96);
+      this.enc = new Mp3Encoder(1, rate, 64);
     }
+    if (this.enhancer) data = this.enhancer.process(data, rate);
     for (let i = 0; i < data.length; i++) {
       const v = Math.max(-1, Math.min(1, data[i]));
       this.buf[this.fill++] = v < 0 ? v * 0x8000 : v * 0x7fff;

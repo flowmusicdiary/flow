@@ -24,6 +24,25 @@ export function isSpeechOnly(scores: ArrayLike<number>) {
   return speech > 0.3 && speech > music * 2;
 }
 
+// Silencio (494) y el ambiente de la sala (500–505: sala pequeña o grande, reverberación…)
+// aparecen también mientras tocas, así que no cuentan como «otro sonido».
+const isAmbient = (i: number) => i === 494 || (i >= 500 && i <= 505);
+
+/**
+ * true si lo que suena no es música: voz, silbidos, una silla, el golpeteo de las teclas
+ * de un piano apagado… Solo se descarta cuando el modelo apenas oye música y sí reconoce
+ * claramente otro sonido, para no perder tiempo de práctica de verdad.
+ */
+export function isNotMusic(scores: ArrayLike<number>) {
+  if (isSpeechOnly(scores)) return true;
+  let music = 0, other = 0;
+  for (let i = 0; i < scores.length; i++) {
+    if (isMusic(i)) music = Math.max(music, scores[i]);
+    else if (!isAmbient(i)) other = Math.max(other, scores[i]);
+  }
+  return music < 0.12 && other > 0.25;
+}
+
 /** Tras oír voz, el filtro sigue activo un momento: entre frase y frase también se calla. */
 export const SPEECH_HOLD_MS = 1500;
 

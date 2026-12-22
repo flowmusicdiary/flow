@@ -20,7 +20,7 @@ import { colors, fonts, space } from '../theme';
 import { dayKey, formatClock, newId } from '../time';
 import { ActiveSession as Active, LiveMode, Recording } from '../types';
 import { SessionForm } from './SessionForm';
-import { setDnd, startBackgroundListening, stopBackgroundListening, systemSupported } from '../system';
+import { isScreenOn, setDnd, startBackgroundListening, stopBackgroundListening, systemSupported } from '../system';
 
 /**
  * Sesión en curso, en modo Contador o Automático. Ocupa toda la pantalla (sin pestañas)
@@ -118,6 +118,7 @@ export function ActiveSession() {
   const toggleRecording = () => {
     if (recording) return stopRecording();
     setRecSec(0);
+    rec.current.setEnhanced(!!settings.recordings.enhance);
     setRecording(true);
   };
   useEffect(() => {
@@ -144,6 +145,20 @@ export function ActiveSession() {
     }, 250);
     return () => clearInterval(id);
   }, [graceMs, setActive]);
+
+  // Ajuste «Dejar de contar al salir de Flow»: si sales a otra app (la pantalla sigue
+  // encendida), la sesión se pausa. Bloquear el móvil no la pausa.
+  useEffect(() => {
+    if (!settings.pauseOnLeave || !systemSupported) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      const a = ref.current;
+      if (state !== 'background' || !a || a.paused || !isScreenOn()) return;
+      const total = elapsedMs(a);
+      const seg = total - a.accumulatedMs;
+      setActive({ ...a, paused: true, accumulatedMs: total, autoMs: a.autoMs + (a.mode === 'auto' ? seg : 0), runningSince: null, lastSoundAt: null });
+    });
+    return () => sub.remove();
+  }, [settings.pauseOnLeave, setActive]);
 
   if (!active) return null;
   const sec = Math.floor(elapsedMs(active, now) / 1000);

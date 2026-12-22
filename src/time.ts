@@ -63,6 +63,22 @@ export function sameDay(a: Date, b: Date) {
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 /** Si la sesión no tiene título, se muestra «Práctica» (en el idioma elegido) y la fecha. */
-export function sessionTitle(s: { title?: string; startedAt: string }, fallback = 'Practice') {
-  return s.title?.trim() || `${fallback} · ${formatShortDate(new Date(s.startedAt))}`;
+/** Título visible: el que puso el usuario o «Práctica», «Práctica 2»… según el orden del día. */
+export function sessionTitle(s: { title?: string; startedAt: string }, fallback = 'Practice', n = 1) {
+  return s.title?.trim() || `${fallback}${n > 1 ? ` ${n}` : ''} · ${formatShortDate(new Date(s.startedAt))}`;
+}
+
+/** Número de cada sesión sin título dentro de su día (1, 2, 3…), por hora de inicio. */
+export function untitledNumbers(sessions: { id: string; title?: string; startedAt: string }[]) {
+  const byDay = new Map<string, { id: string; at: number }[]>();
+  for (const s of sessions) {
+    if (s.title?.trim()) continue;
+    const d = new Date(s.startedAt);
+    const k = dayKey(d);
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k)!.push({ id: s.id, at: d.getTime() });
+  }
+  const out = new Map<string, number>();
+  for (const list of byDay.values()) list.sort((a, b) => a.at - b.at).forEach((x, i) => out.set(x.id, i + 1));
+  return out;
 }

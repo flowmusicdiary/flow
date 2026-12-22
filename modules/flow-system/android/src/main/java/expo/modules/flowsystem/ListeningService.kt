@@ -5,7 +5,11 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -33,7 +37,8 @@ class ListeningService : Service() {
     val notification = builder
       .setContentTitle(title)
       .setContentText(text)
-      .setSmallIcon(applicationInfo.icon)
+      .setSmallIcon(smallIcon())
+      .setLargeIcon(currentIcon())
       .setOngoing(true)
       .setContentIntent(open)
       .build()
@@ -50,6 +55,25 @@ class ListeningService : Service() {
     }
     return START_NOT_STICKY
   }
+
+  /** Silueta para la barra de estado (Android la pinta de un color). */
+  private fun smallIcon(): Int {
+    val id = resources.getIdentifier("notification_icon", "drawable", packageName)
+    return if (id != 0) id else applicationInfo.icon
+  }
+
+  /** El icono que el usuario tiene ahora en el inicio: claro u oscuro. */
+  private fun currentIcon(): Bitmap? = try {
+    val dark = ComponentName(packageName, "$packageName.IconDark")
+    val darkOn = packageManager.getComponentEnabledSetting(dark) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    val alias = ComponentName(packageName, "$packageName.${if (darkOn) "IconDark" else "IconLight"}")
+    val d = packageManager.getActivityIcon(alias)
+    val size = (64 * resources.displayMetrics.density).toInt()
+    val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    d.setBounds(0, 0, size, size)
+    d.draw(Canvas(b))
+    b
+  } catch (_: Exception) { null }
 
   companion object {
     const val CHANNEL = "flow_listening"

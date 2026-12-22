@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { loadTensorflowModel, TfliteModel } from 'react-native-fast-tflite';
-import { isSpeechOnly, SPEECH_HOLD_MS, VOICE_EVERY_MS, VoiceBuffer } from './voice';
+import { isNotMusic, SPEECH_HOLD_MS, VOICE_EVERY_MS, VoiceBuffer } from './voice';
 
 export type VoiceStatus = 'off' | 'loading' | 'ready' | 'error';
 
@@ -54,7 +54,7 @@ export function useVoiceFilter(enabled: boolean) {
     busy.current = true;
     m.run([b.snapshot().buffer as ArrayBuffer])
       .then((out) => {
-        const v = isSpeechOnly(new Float32Array(out[0]));
+        const v = isNotMusic(new Float32Array(out[0]));
         if (v) holdUntil.current = Date.now() + SPEECH_HOLD_MS;
         const on = v || Date.now() < holdUntil.current;
         speechRef.current = on;
