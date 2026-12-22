@@ -44,5 +44,6 @@
     "deploy:web": "bash scripts/deploy-web.sh",
     "postinstall": "node scripts/copy-voice-assets.js"
   },
-  "private": true
+  "private": true,
+  "license": "GPL-3.0-only"
 }

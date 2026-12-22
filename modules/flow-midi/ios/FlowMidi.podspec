@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'MIDI por USB y Bluetooth en iPhone para Flow'
   s.description    = 'MIDI por USB y Bluetooth en iPhone para Flow (CoreMIDI)'
-  s.license        = 'MIT'
+  s.license        = 'GPL-3.0-only'
   s.author         = 'Flow'
   s.homepage       = 'https://github.com/flowmusicdiary/flow'
   s.platforms      = { :ios => '15.1' }

@@ -66,7 +66,7 @@ Flow es gratuita y sin ánimo de lucro. Para estar en la App Store, Apple cobra 
 
 ### Licencia
 
-[MIT](LICENSE)
+[GNU GPL 3.0](LICENSE). Puedes usar, estudiar, modificar y compartir Flow libremente, pero cualquier versión modificada que se distribuya tiene que seguir siendo código abierto con esta misma licencia.
 
 ---
 
@@ -128,4 +128,4 @@ Flow is free and non-profit. To be on the App Store, Apple charges €99 every y
 
 ### License
 
-[MIT](LICENSE)
+[GNU GPL 3.0](LICENSE). You are free to use, study, modify and share Flow, but any modified version that is distributed must remain open source under this same license.

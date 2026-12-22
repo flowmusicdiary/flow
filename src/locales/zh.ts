@@ -309,7 +309,7 @@ export const zh: Dict = {
       '你的数据保存在你的设备上。代码公开，任何人都可以检查和改进。' +
       'Flow 由 Héctor de Miguel 设计。',
     abstractTitle: '关于 Flow',
-    openSource: '开源 · MIT 许可证',
+    openSource: '开源 · GPL 3.0 许可证',
     noSpam: '除更新或重要信息外，我们不会给你发送任何内容。',
     version: '版本',
   },

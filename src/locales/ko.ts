@@ -309,7 +309,7 @@ export const ko: Dict = {
       '데이터는 기기에 남습니다. 코드는 공개되어 있어 누구나 확인하고 개선할 수 있습니다. ' +
       'Flow는 Héctor de Miguel이 디자인했습니다.',
     abstractTitle: 'Flow 소개',
-    openSource: '오픈 소스 · MIT 라이선스',
+    openSource: '오픈 소스 · GPL 3.0 라이선스',
     noSpam: '업데이트나 중요한 정보 외에는 아무것도 보내지 않습니다.',
     version: '버전',
   },

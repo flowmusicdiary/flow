@@ -29,5 +29,5 @@ CONCENTRATION
 
 Mode clair et sombre, 8 langues et sauvegarde automatique dans ton propre cloud (Google Drive, iCloud, Dropbox…) et export de tes données en JSON.
 
-Open source (MIT) : https://github.com/flowmusicdiary/flow
+Open source (GPL 3.0) : https://github.com/flowmusicdiary/flow
 Contact : flow@demiguel.music

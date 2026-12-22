@@ -29,5 +29,5 @@ CONCENTRAZIONE
 
 Modalità chiara e scura, 8 lingue, backup automatico nel tuo cloud (Google Drive, iCloud, Dropbox…) ed esportazione dei dati in JSON.
 
-Open source (MIT): https://github.com/flowmusicdiary/flow
+Open source (GPL 3.0): https://github.com/flowmusicdiary/flow
 Contatti: flow@demiguel.music

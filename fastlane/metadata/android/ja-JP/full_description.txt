@@ -29,5 +29,5 @@ Flow は無料・非営利・オープンソースの音楽練習記録アプリ
 
 ライト/ダークモード、8言語対応、自分のクラウド（Google ドライブ、iCloud、Dropbox など）への自動バックアップ、JSON でのデータ書き出し。
 
-オープンソース(MIT):https://github.com/flowmusicdiary/flow
+オープンソース(GPL 3.0):https://github.com/flowmusicdiary/flow
 お問い合わせ:flow@demiguel.music

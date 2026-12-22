@@ -309,7 +309,7 @@ export const ja: Dict = {
       'データはあなたの端末に保存されます。コードは公開されており、誰でも確認・改善できます。' +
       'Flow のデザインは Héctor de Miguel によるものです。',
     abstractTitle: 'Flow について',
-    openSource: 'オープンソース · MIT ライセンス',
+    openSource: 'オープンソース · GPL 3.0 ライセンス',
     noSpam: 'アップデートや大切なお知らせ以外はお送りしません。',
     version: 'バージョン',
   },

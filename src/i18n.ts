@@ -332,7 +332,7 @@ const es = {
       'Tus datos se quedan en tu dispositivo. El código es público para que cualquiera pueda comprobarlo y mejorarlo. ' +
       'Flow está diseñada por Héctor de Miguel.',
     abstractTitle: 'Sobre Flow',
-    openSource: 'Código abierto · Licencia MIT',
+    openSource: 'Código abierto · Licencia GPL 3.0',
     noSpam: 'No te enviaremos nada salvo actualizaciones o información relevante.',
     version: 'Versión',
   },
@@ -649,7 +649,7 @@ const en: Dict = {
       'Your data stays on your device. The code is public so anyone can check it and improve it. ' +
       'Flow is designed by Héctor de Miguel.',
     abstractTitle: 'About Flow',
-    openSource: 'Open source · MIT License',
+    openSource: 'Open source · GPL 3.0 License',
     noSpam: "We won't send you anything except updates or relevant information.",
     version: 'Version',
   },

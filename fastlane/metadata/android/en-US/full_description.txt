@@ -29,5 +29,5 @@ FOCUS
 
 Light and dark mode, 8 languages and automatic backup to your own cloud (Google Drive, iCloud, Dropbox…) and JSON export of your data.
 
-Open source (MIT): https://github.com/flowmusicdiary/flow
+Open source (GPL 3.0): https://github.com/flowmusicdiary/flow
 Contact: flow@demiguel.music

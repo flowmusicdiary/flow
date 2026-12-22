@@ -309,7 +309,7 @@ export const it: Dict = {
       'I tuoi dati restano sul tuo dispositivo. Il codice è pubblico perché chiunque possa verificarlo e migliorarlo. ' +
       'Flow è ideata da Héctor de Miguel.',
     abstractTitle: 'Informazioni su Flow',
-    openSource: 'Open source · Licenza MIT',
+    openSource: 'Open source · Licenza GPL 3.0',
     noSpam: 'Non ti invieremo nulla oltre ad aggiornamenti o informazioni utili.',
     version: 'Versione',
   },

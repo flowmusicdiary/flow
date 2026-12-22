@@ -309,7 +309,7 @@ export const de: Dict = {
       'Deine Daten bleiben auf deinem Gerät. Der Code ist öffentlich, damit ihn jeder prüfen und verbessern kann. ' +
       'Flow wurde von Héctor de Miguel gestaltet.',
     abstractTitle: 'Über Flow',
-    openSource: 'Open Source · MIT-Lizenz',
+    openSource: 'Open Source · GPL-3.0-Lizenz',
     noSpam: 'Wir schicken dir nichts außer Updates oder wichtigen Informationen.',
     version: 'Version',
   },

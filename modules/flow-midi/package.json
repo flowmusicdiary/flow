@@ -4,5 +4,5 @@
   "description": "MIDI por USB y Bluetooth en Android e iPhone para Flow",
   "main": "index.ts",
   "private": true,
-  "license": "MIT"
+  "license": "GPL-3.0-only"
 }
